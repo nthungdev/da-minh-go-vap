@@ -555,12 +555,10 @@ const RULES_BY_SCOPED_CLASS = new Map<string, LegacyTailwindRule>(
   LEGACY_TAILWIND_RULES.map((rule) => [rule.scopedClass, rule]),
 );
 
-const STYLE_BLOCK_REGEX = /<style\b([^>]*)>([\s\S]*?)<\/style>/gi;
-const MIGRATED_STYLE_BLOCK_REGEX =
-  /<style\b[^>]*\bdata-legacy-migrated\s*=\s*(?:"true"|'true'|true)[^>]*>[\s\S]*?<\/style>/i;
 const GROUPING_AT_RULE_REGEX = /^@(?:media|supports|layer|container|scope)\b/i;
 const CLASS_SELECTOR_REGEX = /\.([A-Za-z_-][A-Za-z0-9_-]*)/g;
-const CLASS_ATTR_REGEX = /(^|[\s/])(class\s*=\s*)(?:"([^"]*)"|'([^']*)')/gi;
+const CSS_NOISE_REGEX =
+  /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\((?:\s*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^)"'\s]+)\s*)?\)/gi;
 
 const TAILWIND_VARIANT_REGEX =
   /^(?:sm|md|lg|xl|2xl|hover|focus|focus-visible|active|disabled|dark|group-hover|peer-hover|first|last|odd|even):.+$/;
@@ -571,16 +569,19 @@ const TAILWIND_STANDALONE_REGEX =
   /^(?:block|inline-block|inline|flex|inline-flex|grid|inline-grid|table|hidden|container|static|fixed|absolute|relative|sticky|visible|invisible|collapse|italic|not-italic|underline|overline|line-through|no-underline|uppercase|lowercase|capitalize|normal-case|truncate|antialiased|subpixel-antialiased|border|rounded|shadow|transition|transform|filter|backdrop-filter|resize|appearance-none|sr-only)$/;
 
 const RAW_TEXT_TAGS = new Set(["style", "script", "pre", "textarea"]);
+const OPEN_TAG_NAME_REGEX = /^<([A-Za-z][A-Za-z0-9:-]*)(?=[\s/>]|$)/;
 
 /**
- * Strips comments, `url(...)`, and quoted string literals from CSS so
- * selector extraction ignores filenames and string content.
+ * Strips comments, quoted strings, and `url(...)` in a single non-backtracking
+ * left-to-right pass so strings containing `/*` or `url(...)` cannot corrupt
+ * downstream selector extraction.
  */
 function stripCssNonSelectorNoise(css: string): string {
-  return css
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .replace(/url\(\s*(?:"[^"]*"|'[^']*'|[^)]*)\s*\)/gi, "url()")
-    .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '""');
+  return css.replace(CSS_NOISE_REGEX, (match) => {
+    if (match.startsWith("/*")) return " ";
+    if (match.startsWith('"') || match.startsWith("'")) return '""';
+    return "url()";
+  });
 }
 
 function addSelectorClasses(selectorText: string, target: Set<string>): void {
@@ -630,21 +631,6 @@ function collectClassSelectorsFromCss(css: string, target: Set<string>): void {
 }
 
 /**
- * Collects class names already styled by author `<style>` blocks (excluding any
- * block previously injected by this migrator).
- */
-function extractAuthorDefinedClasses(body: string): Set<string> {
-  const defined = new Set<string>();
-  for (const match of body.matchAll(STYLE_BLOCK_REGEX)) {
-    const attrs = match[1] ?? "";
-    const css = match[2] ?? "";
-    if (/\bdata-legacy-migrated\b/i.test(attrs)) continue;
-    collectClassSelectorsFromCss(css, defined);
-  }
-  return defined;
-}
-
-/**
  * Reports whether an unmapped class token matches a Tailwind utility shape
  * rather than a custom author semantic class name.
  */
@@ -667,53 +653,188 @@ interface RewriteState {
   activeScopedClasses: Set<string>;
 }
 
+interface ParsedHtmlAttribute {
+  nameLower: string;
+  hasValue: boolean;
+  quoted: boolean;
+  valueStart: number;
+  valueEnd: number;
+  nextIndex: number;
+}
+
+function isAsciiWhitespace(ch: string | undefined): boolean {
+  return ch === " " || ch === "\t" || ch === "\n" || ch === "\r";
+}
+
+function asQuoteChar(ch: string | undefined): '"' | "'" | null {
+  return ch === '"' || ch === "'" ? ch : null;
+}
+
+function skipAsciiWhitespace(text: string, index: number): number {
+  let pos = index;
+  while (pos < text.length && isAsciiWhitespace(text[pos])) {
+    pos += 1;
+  }
+  return pos;
+}
+
+function readAttributeNameEnd(tag: string, start: number): number {
+  let pos = start;
+  while (pos < tag.length) {
+    const ch = tag[pos];
+    if (isAsciiWhitespace(ch) || ch === "=" || ch === "/" || ch === ">") break;
+    pos += 1;
+  }
+  return pos;
+}
+
+function readAttributeValue(
+  tag: string,
+  afterEquals: number,
+): {
+  quoted: boolean;
+  valueStart: number;
+  valueEnd: number;
+  nextIndex: number;
+} {
+  const start = skipAsciiWhitespace(tag, afterEquals);
+  const quote = asQuoteChar(tag[start]);
+  if (quote) {
+    const closeIdx = tag.indexOf(quote, start + 1);
+    const valueEnd = closeIdx === -1 ? tag.length : closeIdx;
+    const nextIndex = closeIdx === -1 ? tag.length : closeIdx + 1;
+    return { quoted: true, valueStart: start + 1, valueEnd, nextIndex };
+  }
+
+  let end = start;
+  while (end < tag.length) {
+    const ch = tag[end];
+    if (isAsciiWhitespace(ch) || ch === ">") break;
+    end += 1;
+  }
+  return { quoted: false, valueStart: start, valueEnd: end, nextIndex: end };
+}
+
 /**
- * Rewrites migrated Tailwind tokens inside a single HTML opening tag while
- * leaving all non-Tailwind author classes and attribute quotes untouched.
+ * Parses the next HTML attribute inside an opening tag starting at `index`.
+ * Follows HTML5 attribute-state rules so quoted values (including strings
+ * containing `class="..."`) are skipped atomically while stray quotes on
+ * malformed boolean attributes do not swallow subsequent `class` attributes.
+ */
+function parseNextHtmlAttribute(
+  tag: string,
+  index: number,
+): ParsedHtmlAttribute | null {
+  let pos = skipAsciiWhitespace(tag, index);
+  while (pos < tag.length && tag[pos] === "/") {
+    pos = skipAsciiWhitespace(tag, pos + 1);
+  }
+  if (pos >= tag.length || tag[pos] === ">") return null;
+
+  const nameEnd = readAttributeNameEnd(tag, pos);
+  if (nameEnd === pos) return null;
+
+  const nameLower = tag.slice(pos, nameEnd).toLowerCase();
+  const afterName = skipAsciiWhitespace(tag, nameEnd);
+  if (tag[afterName] !== "=") {
+    return {
+      nameLower,
+      hasValue: false,
+      quoted: false,
+      valueStart: nameEnd,
+      valueEnd: nameEnd,
+      nextIndex: nameEnd,
+    };
+  }
+
+  const val = readAttributeValue(tag, afterName + 1);
+  return { nameLower, hasValue: true, ...val };
+}
+
+function getTagAttributesStart(tag: string): number {
+  const match = tag.match(OPEN_TAG_NAME_REGEX);
+  return match ? match[0].length : tag.length;
+}
+
+function hasMigratedStyleAttribute(openTag: string): boolean {
+  let pos = getTagAttributesStart(openTag);
+  while (pos < openTag.length) {
+    const attr = parseNextHtmlAttribute(openTag, pos);
+    if (!attr) break;
+    if (
+      attr.nameLower === "data-legacy-migrated" &&
+      attr.hasValue &&
+      openTag.slice(attr.valueStart, attr.valueEnd).trim().toLowerCase() ===
+        "true"
+    ) {
+      return true;
+    }
+    pos = attr.nextIndex;
+  }
+  return false;
+}
+
+function rewriteClassTokenList(
+  rawValue: string,
+  state: RewriteState,
+): string | null {
+  const tokens = rawValue.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return null;
+
+  let attrChanged = false;
+  const rewrittenTokens = tokens.map((token) => {
+    const mappedRule = RULES_BY_SOURCE.get(token);
+    if (mappedRule && !state.authorDefinedClasses.has(token)) {
+      state.migratedClasses.add(token);
+      state.activeScopedClasses.add(mappedRule.scopedClass);
+      attrChanged = true;
+      return mappedRule.scopedClass;
+    }
+
+    if (RULES_BY_SCOPED_CLASS.has(token)) {
+      state.activeScopedClasses.add(token);
+      return token;
+    }
+
+    if (
+      !state.authorDefinedClasses.has(token) &&
+      isLikelyTailwindUtility(token)
+    ) {
+      state.unmappedClasses.add(token);
+    }
+    return token;
+  });
+
+  return attrChanged ? rewrittenTokens.join(" ") : null;
+}
+
+/**
+ * Rewrites migrated Tailwind tokens inside parsed `class` attributes of a
+ * single HTML opening tag without touching `class="..."` substrings inside
+ * other attribute values (such as `alt` or `data-*`).
  */
 function rewriteClassAttributesInTag(tag: string, state: RewriteState): string {
-  return tag.replace(
-    CLASS_ATTR_REGEX,
-    (
-      fullMatch,
-      lead: string,
-      prefix: string,
-      doubleVal?: string,
-      singleVal?: string,
-    ) => {
-      const quote = doubleVal !== undefined ? '"' : "'";
-      const rawValue = doubleVal ?? singleVal ?? "";
-      const tokens = rawValue.split(/\s+/).filter(Boolean);
-      if (tokens.length === 0) return fullMatch;
+  const chunks: string[] = [];
+  let lastEmitted = 0;
+  let pos = getTagAttributesStart(tag);
 
-      let attrChanged = false;
-      const rewrittenTokens = tokens.map((token) => {
-        const mappedRule = RULES_BY_SOURCE.get(token);
-        if (mappedRule && !state.authorDefinedClasses.has(token)) {
-          state.migratedClasses.add(token);
-          state.activeScopedClasses.add(mappedRule.scopedClass);
-          attrChanged = true;
-          return mappedRule.scopedClass;
-        }
+  while (pos < tag.length) {
+    const attr = parseNextHtmlAttribute(tag, pos);
+    if (!attr) break;
+    pos = attr.nextIndex;
 
-        if (RULES_BY_SCOPED_CLASS.has(token)) {
-          state.activeScopedClasses.add(token);
-          return token;
-        }
+    if (attr.nameLower !== "class" || !attr.hasValue || !attr.quoted) continue;
+    const rawValue = tag.slice(attr.valueStart, attr.valueEnd);
+    const rewritten = rewriteClassTokenList(rawValue, state);
+    if (rewritten === null) continue;
 
-        if (
-          !state.authorDefinedClasses.has(token) &&
-          isLikelyTailwindUtility(token)
-        ) {
-          state.unmappedClasses.add(token);
-        }
-        return token;
-      });
+    chunks.push(tag.slice(lastEmitted, attr.valueStart), rewritten);
+    lastEmitted = attr.valueEnd;
+  }
 
-      if (!attrChanged) return fullMatch;
-      return `${lead}${prefix}${quote}${rewrittenTokens.join(" ")}${quote}`;
-    },
-  );
+  if (lastEmitted === 0) return tag;
+  chunks.push(tag.slice(lastEmitted));
+  return chunks.join("");
 }
 
 function findFencedCodeBlockEnd(
@@ -772,14 +893,6 @@ function findInlineCodeSpanEnd(body: string, startIndex: number): number {
   return startIndex + tickCount;
 }
 
-function isAsciiWhitespace(ch: string | undefined): boolean {
-  return ch === " " || ch === "\t" || ch === "\n" || ch === "\r";
-}
-
-function asQuoteChar(ch: string | undefined): '"' | "'" | null {
-  return ch === '"' || ch === "'" ? ch : null;
-}
-
 /**
  * Finds the end of an HTML opening tag following HTML5 attribute tokenization:
  * quotes only enter quoted-value mode immediately after `=` (ignoring stray
@@ -806,100 +919,66 @@ function findHtmlTagEnd(body: string, startIndex: number): number {
   return -1;
 }
 
-function findRawTextElementEnd(
+function findRawTextElementBounds(
   body: string,
   tagName: string,
   afterOpenTagIndex: number,
-): number {
+): { contentEnd: number; elementEnd: number } {
   const closeRegex = new RegExp(`</${tagName}\\s*>`, "gi");
   closeRegex.lastIndex = afterOpenTagIndex;
   const match = closeRegex.exec(body);
-  return match ? match.index + match[0].length : body.length;
+  if (!match) return { contentEnd: body.length, elementEnd: body.length };
+  return { contentEnd: match.index, elementEnd: match.index + match[0].length };
 }
 
-function processHtmlToken(
-  body: string,
-  index: number,
-  state: RewriteState,
-): { chunk: string; nextIndex: number } {
+type MarkdownHtmlToken =
+  | { kind: "passthrough"; start: number; end: number }
+  | { kind: "open-tag"; start: number; end: number; tagNameLower: string }
+  | {
+      kind: "raw-text";
+      start: number;
+      openTagEnd: number;
+      contentEnd: number;
+      end: number;
+      tagNameLower: string;
+    };
+
+function readHtmlToken(body: string, index: number): MarkdownHtmlToken {
   if (body.startsWith("<!--", index)) {
     const endComment = body.indexOf("-->", index + 4);
-    const nextIndex = endComment === -1 ? body.length : endComment + 3;
-    return { chunk: body.slice(index, nextIndex), nextIndex };
+    const end = endComment === -1 ? body.length : endComment + 3;
+    return { kind: "passthrough", start: index, end };
   }
 
-  const tagNameMatch = body
-    .slice(index)
-    .match(/^<([A-Za-z][A-Za-z0-9:-]*)(?=[\s/>]|$)/);
+  const tagNameMatch = body.slice(index).match(OPEN_TAG_NAME_REGEX);
   if (!tagNameMatch?.[1]) {
-    return { chunk: "<", nextIndex: index + 1 };
+    return { kind: "passthrough", start: index, end: index + 1 };
   }
 
   const tagEnd = findHtmlTagEnd(body, index);
   if (tagEnd === -1) {
-    return { chunk: "<", nextIndex: index + 1 };
+    return { kind: "passthrough", start: index, end: index + 1 };
   }
 
   const tagNameLower = tagNameMatch[1].toLowerCase();
   const openTag = body.slice(index, tagEnd);
   if (RAW_TEXT_TAGS.has(tagNameLower) && !openTag.endsWith("/>")) {
-    const elementEnd = findRawTextElementEnd(body, tagNameLower, tagEnd);
-    return { chunk: body.slice(index, elementEnd), nextIndex: elementEnd };
+    const { contentEnd, elementEnd } = findRawTextElementBounds(
+      body,
+      tagNameLower,
+      tagEnd,
+    );
+    return {
+      kind: "raw-text",
+      start: index,
+      openTagEnd: tagEnd,
+      contentEnd,
+      end: elementEnd,
+      tagNameLower,
+    };
   }
 
-  return {
-    chunk: rewriteClassAttributesInTag(openTag, state),
-    nextIndex: tagEnd,
-  };
-}
-
-/**
- * Scans markdown and raw HTML while skipping fenced code blocks, inline code
- * spans, HTML comments, and raw-text elements (`<style>`, `<script>`, `<pre>`,
- * `<textarea>`).
- */
-function rewriteHtmlClasses(body: string, state: RewriteState): string {
-  const output: string[] = [];
-  let index = 0;
-
-  while (index < body.length) {
-    const atLineStart = index === 0 || body[index - 1] === "\n";
-    if (atLineStart) {
-      const fenceEnd = findFencedCodeBlockEnd(body, index);
-      if (fenceEnd !== null) {
-        output.push(body.slice(index, fenceEnd));
-        index = fenceEnd;
-        continue;
-      }
-    }
-
-    const ch = body[index];
-    if (ch === "\n") {
-      output.push("\n");
-      index += 1;
-      continue;
-    }
-
-    if (ch === "`") {
-      const spanEnd = findInlineCodeSpanEnd(body, index);
-      output.push(body.slice(index, spanEnd));
-      index = spanEnd;
-      continue;
-    }
-
-    if (ch === "<") {
-      const { chunk, nextIndex } = processHtmlToken(body, index, state);
-      output.push(chunk);
-      index = nextIndex;
-      continue;
-    }
-
-    const nextSpecial = findNextSpecialChar(body, index + 1);
-    output.push(body.slice(index, nextSpecial));
-    index = nextSpecial;
-  }
-
-  return output.join("");
+  return { kind: "open-tag", start: index, end: tagEnd, tagNameLower };
 }
 
 function findNextSpecialChar(body: string, fromIndex: number): number {
@@ -910,6 +989,112 @@ function findNextSpecialChar(body: string, fromIndex: number): number {
     }
   }
   return body.length;
+}
+
+/**
+ * Advances one token through markdown/raw HTML while skipping fenced code
+ * blocks, inline code spans, and HTML comments as opaque passthrough chunks.
+ */
+function nextMarkdownHtmlToken(body: string, index: number): MarkdownHtmlToken {
+  const atLineStart = index === 0 || body[index - 1] === "\n";
+  if (atLineStart) {
+    const fenceEnd = findFencedCodeBlockEnd(body, index);
+    if (fenceEnd !== null) {
+      return { kind: "passthrough", start: index, end: fenceEnd };
+    }
+  }
+
+  const ch = body[index];
+  if (ch === "\n") {
+    return { kind: "passthrough", start: index, end: index + 1 };
+  }
+  if (ch === "`") {
+    return {
+      kind: "passthrough",
+      start: index,
+      end: findInlineCodeSpanEnd(body, index),
+    };
+  }
+  if (ch === "<") {
+    return readHtmlToken(body, index);
+  }
+  return {
+    kind: "passthrough",
+    start: index,
+    end: findNextSpecialChar(body, index + 1),
+  };
+}
+
+/**
+ * Collects class names already styled by real author `<style>` blocks,
+ * ignoring `<style>` snippets inside fenced code blocks, inline code spans,
+ * HTML comments, or blocks previously injected by this migrator.
+ */
+function extractAuthorDefinedClasses(body: string): Set<string> {
+  const defined = new Set<string>();
+  let index = 0;
+
+  while (index < body.length) {
+    const token = nextMarkdownHtmlToken(body, index);
+    index = token.end;
+    if (token.kind !== "raw-text" || token.tagNameLower !== "style") continue;
+
+    const openTag = body.slice(token.start, token.openTagEnd);
+    if (hasMigratedStyleAttribute(openTag)) continue;
+
+    const css = body.slice(token.openTagEnd, token.contentEnd);
+    collectClassSelectorsFromCss(css, defined);
+  }
+
+  return defined;
+}
+
+interface TextSpan {
+  start: number;
+  end: number;
+}
+
+/**
+ * Rewrites HTML opening tags while skipping fenced code blocks, inline code
+ * spans, HTML comments, and raw-text elements, and records the output span of
+ * any real `<style data-legacy-migrated="true">` block for in-place updates.
+ */
+function rewriteHtmlClasses(
+  body: string,
+  state: RewriteState,
+): { rewrittenHtml: string; migratedStyleSpan: TextSpan | null } {
+  const output: string[] = [];
+  let outputLength = 0;
+  let migratedStyleSpan: TextSpan | null = null;
+  let index = 0;
+
+  while (index < body.length) {
+    const token = nextMarkdownHtmlToken(body, index);
+    index = token.end;
+
+    const rawChunk = body.slice(token.start, token.end);
+    const nextChunk =
+      token.kind === "open-tag"
+        ? rewriteClassAttributesInTag(rawChunk, state)
+        : rawChunk;
+
+    if (
+      migratedStyleSpan === null &&
+      token.kind === "raw-text" &&
+      token.tagNameLower === "style" &&
+      hasMigratedStyleAttribute(body.slice(token.start, token.openTagEnd))
+    ) {
+      migratedStyleSpan = {
+        start: outputLength,
+        end: outputLength + nextChunk.length,
+      };
+    }
+
+    output.push(nextChunk);
+    outputLength += nextChunk.length;
+  }
+
+  return { rewrittenHtml: output.join(""), migratedStyleSpan };
 }
 
 /**
@@ -967,9 +1152,13 @@ function buildMigratedStyleBlock(scopedClasses: ReadonlySet<string>): string {
   return lines.join("\n");
 }
 
-function upsertMigratedStyleBlock(body: string, styleBlock: string): string {
-  if (MIGRATED_STYLE_BLOCK_REGEX.test(body)) {
-    return body.replace(MIGRATED_STYLE_BLOCK_REGEX, () => styleBlock);
+function upsertMigratedStyleBlock(
+  body: string,
+  styleBlock: string,
+  migratedStyleSpan: TextSpan | null,
+): string {
+  if (migratedStyleSpan !== null) {
+    return `${body.slice(0, migratedStyleSpan.start)}${styleBlock}${body.slice(migratedStyleSpan.end)}`;
   }
   return `${styleBlock}\n\n${body}`;
 }
@@ -1001,7 +1190,7 @@ export function migrateLegacyMarkdownTailwind(
     activeScopedClasses: new Set<string>(),
   };
 
-  const rewrittenHtml = rewriteHtmlClasses(body, state);
+  const { rewrittenHtml, migratedStyleSpan } = rewriteHtmlClasses(body, state);
   const migratedClasses = Array.from(state.migratedClasses).sort();
   const unmappedClasses = Array.from(state.unmappedClasses).sort();
 
@@ -1015,7 +1204,11 @@ export function migrateLegacyMarkdownTailwind(
   }
 
   const styleBlock = buildMigratedStyleBlock(state.activeScopedClasses);
-  const nextBody = upsertMigratedStyleBlock(rewrittenHtml, styleBlock);
+  const nextBody = upsertMigratedStyleBlock(
+    rewrittenHtml,
+    styleBlock,
+    migratedStyleSpan,
+  );
 
   return {
     changed: nextBody !== body,
