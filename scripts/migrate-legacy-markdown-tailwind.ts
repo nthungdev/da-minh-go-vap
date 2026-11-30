@@ -33,6 +33,7 @@ interface SourcePostRecord {
   id: string;
   slug: string;
   locale: string;
+  contentMode?: string | null;
   body: string | null | undefined;
 }
 
@@ -55,6 +56,7 @@ interface FailedUpdateEntry {
 interface MigrationRunReport {
   mode: "offline-json-dry-run" | "payload-dry-run" | "payload-apply";
   postsInspected: number;
+  postsSkippedNonMarkdown: number;
   postsWithBody: number;
   postsChanged: number;
   postsUpdated: number;
@@ -191,13 +193,19 @@ function loadPostsFromJsonFile(filePath: string): SourcePostRecord[] {
     );
   }
 
-  const localeLabel = inferLocaleLabel(resolved);
+  const fallbackLocale = inferLocaleLabel(resolved);
   return docs.map((entry, idx) => {
     const record = (entry ?? {}) as Record<string, unknown>;
+    const recordLocale =
+      typeof record.locale === "string" && record.locale.trim().length > 0
+        ? record.locale.trim()
+        : fallbackLocale;
     return {
-      id: typeof record.id === "string" ? record.id : `${localeLabel}-${idx}`,
+      id: typeof record.id === "string" ? record.id : `${recordLocale}-${idx}`,
       slug: typeof record.slug === "string" ? record.slug : `(no-slug-${idx})`,
-      locale: localeLabel,
+      locale: recordLocale,
+      contentMode:
+        typeof record.contentMode === "string" ? record.contentMode : undefined,
       body: typeof record.body === "string" ? record.body : undefined,
     };
   });
@@ -251,6 +259,7 @@ function createEmptyReport(
   return {
     mode,
     postsInspected: 0,
+    postsSkippedNonMarkdown: 0,
     postsWithBody: 0,
     postsChanged: 0,
     postsUpdated: 0,
@@ -264,6 +273,12 @@ function createEmptyReport(
     changedPosts: [],
     failedUpdates: [],
   };
+}
+
+function isNonMarkdownContentMode(
+  contentMode: string | null | undefined,
+): boolean {
+  return contentMode === "template" || contentMode === "blocks";
 }
 
 function recordUnmappedClasses(
@@ -298,6 +313,11 @@ function inspectPost(
   sampleDiffSlug: string | null,
 ): { shouldUpdate: boolean; nextBody: string } {
   report.postsInspected += 1;
+  if (isNonMarkdownContentMode(post.contentMode)) {
+    report.postsSkippedNonMarkdown += 1;
+    incrementSourceCounter(report, post.locale, false);
+    return { shouldUpdate: false, nextBody: "" };
+  }
   if (typeof post.body !== "string" || post.body.length === 0) {
     incrementSourceCounter(report, post.locale, false);
     return { shouldUpdate: false, nextBody: "" };
@@ -361,6 +381,7 @@ function printSummary(report: MigrationRunReport): void {
   const rows: readonly [string, string][] = [
     ["Mode", report.mode],
     ["Posts inspected", String(report.postsInspected)],
+    ["Skipped (template/blocks)", String(report.postsSkippedNonMarkdown)],
     ["Posts with body", String(report.postsWithBody)],
     ["Posts requiring migration", String(report.postsChanged)],
     ["Posts updated in DB", String(report.postsUpdated)],
@@ -439,7 +460,12 @@ interface PayloadLike {
     page: number;
     sort: string;
   }) => Promise<{
-    docs: { id: string; slug: string; body?: string | null }[];
+    docs: {
+      id: string;
+      slug: string;
+      contentMode?: string | null;
+      body?: string | null;
+    }[];
     hasNextPage: boolean;
   }>;
   update: (args: {
@@ -505,10 +531,18 @@ async function processPayloadLocale(
     });
 
     for (const doc of result.docs) {
+      if (isNonMarkdownContentMode(doc.contentMode)) {
+        report.postsInspected += 1;
+        report.postsSkippedNonMarkdown += 1;
+        incrementSourceCounter(report, locale, false);
+        continue;
+      }
+
       const record: SourcePostRecord = {
         id: String(doc.id),
         slug: doc.slug,
         locale,
+        contentMode: doc.contentMode,
         body: doc.body,
       };
       const { shouldUpdate, nextBody } = inspectPost(
