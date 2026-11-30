@@ -528,9 +528,9 @@
 }
 
 @utility markdown {
-  @apply max-w-full min-w-0 leading-6;
+  @apply max-w-full min-w-0 leading-6 break-words;
 
-  & :where(label, figure, picture, iframe, video) {
+  & :where(label, figure, picture, iframe, video, svg) {
     max-width: 100%;
   }
 
