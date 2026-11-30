@@ -329,3 +329,85 @@ test("maps all 88 audited legacy Tailwind classes cleanly and stays compatible w
   assert.equal(second.changed, false);
   assert.equal(second.body, first.body);
 });
+
+test("avoids regex backtracking on unclosed url(...) and preserves selectors after quoted comment markers in <style>", () => {
+  const unclosedUrlCss = `<style>
+  .hero { background: url(${" ".repeat(5000)}; }
+  .quote-guard::before { content: "/*"; }
+  .container { max-width: 960px; }
+  .quote-end::after { content: "*/"; }
+</style>
+<div class="container mt-8">Content</div>`;
+
+  const startedAt = performance.now();
+  const result = migrateLegacyMarkdownTailwind(unclosedUrlCss);
+  const elapsedMs = performance.now() - startedAt;
+
+  assert.ok(
+    elapsedMs < 50,
+    `Expected CSS noise stripping to finish in <50ms, took ${elapsedMs.toFixed(2)}ms`,
+  );
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.migratedClasses, ["mt-8"]);
+  assert.ok(result.body.includes('<div class="container ndmgv-tw-mt-8">'));
+  assert.ok(!result.body.includes(".ndmgv-tw-container"));
+});
+
+test("does not mutate class attributes nested inside other attribute values", () => {
+  const input = `<div data-snippet='<span class="p-8"></span>' class="mt-8">
+  <img alt='Example class="text-sm"' src="/a.jpg" class="w-full">
+</div>`;
+
+  const result = migrateLegacyMarkdownTailwind(input);
+
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.migratedClasses, ["mt-8", "w-full"]);
+  assert.deepEqual(result.unmappedClasses, []);
+  assert.ok(
+    result.body.includes(
+      `<div data-snippet='<span class="p-8"></span>' class="ndmgv-tw-mt-8">`,
+    ),
+  );
+  assert.ok(
+    result.body.includes(
+      `<img alt='Example class="text-sm"' src="/a.jpg" class="ndmgv-tw-w-full">`,
+    ),
+  );
+});
+
+test("ignores <style> blocks inside fenced code blocks, inline code, and HTML comments", () => {
+  const fencedAuthorStyle = `\`\`\`html
+<style>.mt-8 { margin-top: 99px; }</style>
+<style data-legacy-migrated="true">/* fake fenced block */</style>
+\`\`\``;
+  const commentedMigratedStyle = `<!-- <style data-legacy-migrated="true">/* fake commented block */</style> <style>.p-6 { padding: 99px; }</style> -->`;
+  const inlineStyleDoc =
+    "Reference `<style>.text-center { text-align: left; }</style>` inline.";
+
+  const input = `${fencedAuthorStyle}
+
+${commentedMigratedStyle}
+
+${inlineStyleDoc}
+
+<div class="mt-8 p-6 text-center">Real HTML</div>`;
+
+  const result = migrateLegacyMarkdownTailwind(input);
+
+  assert.equal(result.changed, true);
+  assert.deepEqual(result.migratedClasses, ["mt-8", "p-6", "text-center"]);
+  assert.ok(result.body.startsWith(`<style ${MIGRATED_STYLE_ATTR}>\n`));
+  assert.ok(result.body.includes(fencedAuthorStyle));
+  assert.ok(result.body.includes(commentedMigratedStyle));
+  assert.ok(result.body.includes(inlineStyleDoc));
+  assert.ok(
+    result.body.includes(
+      '<div class="ndmgv-tw-mt-8 ndmgv-tw-p-6 ndmgv-tw-text-center">Real HTML</div>',
+    ),
+  );
+
+  // Subsequent pass must remain idempotent and not touch the fake blocks.
+  const second = migrateLegacyMarkdownTailwind(result.body);
+  assert.equal(second.changed, false);
+  assert.equal(second.body, result.body);
+});
