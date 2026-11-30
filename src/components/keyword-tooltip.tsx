@@ -7,6 +7,7 @@ import {
   type FocusEvent,
   type MouseEvent,
   type PointerEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useCallback,
   useEffect,
@@ -114,6 +115,39 @@ export function shouldPreventLinkNavigation({
   return pointerType === null && hoverNone;
 }
 
+export type TooltipTabAction =
+  | "focus-link"
+  | "focus-trigger"
+  | "exit-forward"
+  | "none";
+
+/**
+ * Resolves Tab navigation between the inline trigger and the interactive link
+ * inside a portaled tooltip dialog, preserving reading order when the dialog is
+ * mounted under `document.body`.
+ */
+export function resolveTooltipTabAction({
+  source,
+  key,
+  shiftKey,
+  isOpen,
+  hasReadMoreLink,
+}: {
+  source: "trigger" | "link";
+  key: string;
+  shiftKey: boolean;
+  isOpen: boolean;
+  hasReadMoreLink: boolean;
+}): TooltipTabAction {
+  if (key !== "Tab") return "none";
+
+  if (source === "trigger") {
+    return !shiftKey && isOpen && hasReadMoreLink ? "focus-link" : "none";
+  }
+
+  return shiftKey ? "focus-trigger" : "exit-forward";
+}
+
 export interface KeywordTooltipProps {
   /** The keyword or phrase displayed in text (if children not provided) */
   keyword?: string;
@@ -159,6 +193,8 @@ export default function KeywordTooltip({
   const containerRef = useRef<HTMLSpanElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLSpanElement>(null);
+  const readMoreLinkRef = useRef<HTMLAnchorElement>(null);
+  const skipNextFocusOpenRef = useRef(false);
   const lastPointerTypeRef = useRef<string | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -283,6 +319,63 @@ export default function KeywordTooltip({
     setIsOpen((previous) => !previous);
   };
 
+  const handleTriggerKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+  ) => {
+    const action = resolveTooltipTabAction({
+      source: "trigger",
+      key: event.key,
+      shiftKey: event.shiftKey,
+      isOpen,
+      hasReadMoreLink: Boolean(href),
+    });
+    if (action === "focus-link") {
+      event.preventDefault();
+      readMoreLinkRef.current?.focus();
+    }
+  };
+
+  const handleReadMoreKeyDown = (
+    event: ReactKeyboardEvent<HTMLAnchorElement>,
+  ) => {
+    const action = resolveTooltipTabAction({
+      source: "link",
+      key: event.key,
+      shiftKey: event.shiftKey,
+      isOpen,
+      hasReadMoreLink: Boolean(href),
+    });
+    if (action === "focus-trigger") {
+      event.preventDefault();
+      triggerRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (action === "exit-forward") {
+      // Return focus to the inline trigger without preventing default so the
+      // browser's Tab navigation advances to the next focusable element in the
+      // article instead of tabbing out from the end of document.body.
+      skipNextFocusOpenRef.current = true;
+      clearTimer();
+      setIsOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  };
+
+  const handleDialogKeyDown = (event: ReactKeyboardEvent<HTMLSpanElement>) => {
+    if (event.target !== dialogRef.current || event.key !== "Tab") return;
+    if (event.shiftKey) {
+      event.preventDefault();
+      triggerRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!href) {
+      skipNextFocusOpenRef.current = true;
+      clearTimer();
+      setIsOpen(false);
+      triggerRef.current?.focus({ preventScroll: true });
+    }
+  };
+
   useEffect(() => {
     return clearTimer;
   }, [clearTimer]);
@@ -295,6 +388,7 @@ export default function KeywordTooltip({
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       event.preventDefault();
+      skipNextFocusOpenRef.current = true;
       triggerRef.current?.focus({ preventScroll: true });
       clearTimer();
       setIsOpen(false);
@@ -343,8 +437,13 @@ export default function KeywordTooltip({
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}
         onPointerDown={handleTriggerPointerDown}
+        onKeyDown={handleTriggerKeyDown}
         onBlur={handleBlur}
         onFocus={(event) => {
+          if (skipNextFocusOpenRef.current) {
+            skipNextFocusOpenRef.current = false;
+            return;
+          }
           if (!event.currentTarget.matches(":focus-visible")) return;
           clearTimer();
           updatePosition();
@@ -365,13 +464,15 @@ export default function KeywordTooltip({
             ref={dialogRef}
             id={dialogId}
             role="dialog"
+            tabIndex={-1}
             aria-label={title}
             onPointerEnter={handlePointerEnter}
             onPointerLeave={handlePointerLeave}
+            onKeyDown={handleDialogKeyDown}
             onBlur={handleBlur}
             style={dialogStyle}
             className={cn(
-              "fixed z-50 w-72 max-w-[calc(100vw-2rem)] animate-in rounded-xl border border-gray-200 bg-white p-3.5 not-italic shadow-xl duration-200 zoom-in-95 fade-in motion-reduce:animate-none",
+              "fixed z-50 w-72 max-w-[calc(100vw-2rem)] animate-in rounded-xl border border-gray-200 bg-white p-3.5 not-italic shadow-xl duration-200 zoom-in-95 fade-in focus:outline-none motion-reduce:animate-none",
             )}
           >
             {/* Arrow */}
@@ -413,8 +514,10 @@ export default function KeywordTooltip({
               {href && (
                 <span className="mt-1 flex justify-end border-t border-gray-100 pt-1.5">
                   <Link
+                    ref={readMoreLinkRef}
                     href={href}
                     className="rounded-sm text-xs font-medium text-primary-700 transition-colors duration-150 hover:text-primary-900 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:text-primary-950 motion-reduce:transition-none"
+                    onKeyDown={handleReadMoreKeyDown}
                     onClick={(e) => e.stopPropagation()}
                   >
                     {t("readMore")} →
