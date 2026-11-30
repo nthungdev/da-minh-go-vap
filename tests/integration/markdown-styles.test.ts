@@ -322,6 +322,11 @@ test("compiled .markdown avoids overflow-x clipping and clamps wide media embeds
   const { markdownDeclarations, markdownRules } = await compiledCssPromise;
 
   assert.equal(markdownDeclarations["max-width"], "100%");
+  assert.equal(
+    markdownDeclarations["overflow-wrap"],
+    "break-word",
+    "expected .markdown to wrap unbroken URLs and long tokens on narrow viewports",
+  );
   assert.notEqual(
     markdownDeclarations["overflow-x"],
     "clip",
@@ -345,9 +350,10 @@ test("compiled .markdown avoids overflow-x clipping and clamps wide media embeds
           s.includes("figure") &&
           s.includes("picture") &&
           s.includes("iframe") &&
-          s.includes("video"),
+          s.includes("video") &&
+          s.includes("svg"),
       ),
-    "clamping label, figure, picture, iframe, and video to max-width: 100%",
+    "clamping label, figure, picture, iframe, video, and svg to max-width: 100%",
   );
   assert.equal(mediaClampRule.declarations["max-width"], "100%");
 });

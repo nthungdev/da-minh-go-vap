@@ -124,6 +124,7 @@ const {
   default: KeywordTooltip,
   computeTooltipPosition,
   isNodeInsideTooltip,
+  resolveTooltipTabAction,
   shouldPreventLinkNavigation,
 } = await import("./keyword-tooltip.tsx");
 
@@ -267,6 +268,91 @@ test("shouldPreventLinkNavigation opens on first touch tap and allows mouse or s
       pointerType: "touch",
     }),
     false,
+  );
+});
+
+test("resolveTooltipTabAction routes Tab between inline trigger and portaled read-more link", () => {
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "trigger",
+      key: "Tab",
+      shiftKey: false,
+      isOpen: true,
+      hasReadMoreLink: true,
+    }),
+    "focus-link",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "trigger",
+      key: "Tab",
+      shiftKey: false,
+      isOpen: true,
+      hasReadMoreLink: false,
+    }),
+    "none",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "trigger",
+      key: "Tab",
+      shiftKey: false,
+      isOpen: false,
+      hasReadMoreLink: true,
+    }),
+    "none",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "trigger",
+      key: "Tab",
+      shiftKey: true,
+      isOpen: true,
+      hasReadMoreLink: true,
+    }),
+    "none",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "link",
+      key: "Tab",
+      shiftKey: true,
+      isOpen: true,
+      hasReadMoreLink: true,
+    }),
+    "focus-trigger",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "link",
+      key: "Tab",
+      shiftKey: false,
+      isOpen: true,
+      hasReadMoreLink: true,
+    }),
+    "exit-forward",
+  );
+  assert.equal(
+    resolveTooltipTabAction({
+      source: "link",
+      key: "Enter",
+      shiftKey: false,
+      isOpen: true,
+      hasReadMoreLink: true,
+    }),
+    "none",
+  );
+});
+
+test("portaled dialog sets tabIndex=-1 so clicking non-interactive content retains tooltip focus", () => {
+  const source = fs.readFileSync(
+    path.join(WORKSPACE_ROOT, "src/components/keyword-tooltip.tsx"),
+    "utf8",
+  );
+  assert.match(
+    source,
+    /role="dialog"[\s\S]{0,120}tabIndex=\{-1\}/,
+    'expected role="dialog" container to declare tabIndex={-1}',
   );
 });
 
