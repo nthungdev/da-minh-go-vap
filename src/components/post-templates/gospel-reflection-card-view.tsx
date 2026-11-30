@@ -54,7 +54,7 @@ export default function GospelReflectionCardView({
               />
             </summary>
             <div className="fixed inset-x-[5%] bottom-[10%] z-30 max-h-[60vh] overflow-y-auto rounded-xl border border-border bg-surface-elevated p-card-sm text-sm shadow-lg sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:mt-2 sm:max-h-none sm:w-[min(480px,92vw)] sm:overflow-visible">
-              <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify prose-blockquote:m-0 prose-blockquote:border-s-0 prose-blockquote:p-0 prose-blockquote:ps-0 prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-inherit max-w-none text-[1em] leading-[1.68] text-foreground [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none">
+              <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify prose-blockquote:m-0 prose-blockquote:border-s-0 prose-blockquote:p-0 prose-blockquote:ps-0 prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-inherit max-w-none text-[1em] leading-[1.68] text-foreground [&_blockquote_p]:before:content-none [&_blockquote_p]:after:content-none [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
                 {gospel.content}
               </AppMarkdown>
             </div>
@@ -67,7 +67,7 @@ export default function GospelReflectionCardView({
       {headline && (
         <Heading
           className={cn(
-            "mt-1.5 mb-3.5 text-center leading-tight font-bold break-words text-secondary",
+            "mt-1.5 mb-3.5 text-center leading-tight font-bold break-words text-brand-orange",
             isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
           )}
         >
@@ -98,7 +98,7 @@ export default function GospelReflectionCardView({
           </figure>
         )}
 
-        <AppMarkdown className="prose prose-p:my-2.5 prose-p:text-justify prose-li:text-justify max-w-none text-[1em] leading-[1.68] text-ink">
+        <AppMarkdown className="prose prose-p:my-2.5 prose-p:text-justify prose-li:text-justify max-w-none text-[1em] leading-[1.68] text-ink [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
           {body}
         </AppMarkdown>
       </div>

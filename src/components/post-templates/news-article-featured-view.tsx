@@ -141,7 +141,7 @@ export default function NewsArticleFeaturedView({ block }: Props) {
         </figure>
       )}
 
-      <AppMarkdown className="prose prose-p:mt-0 prose-p:mb-[15px] prose-p:text-justify max-w-none font-noto-serif text-[1em] leading-[1.8] text-editorial-teal">
+      <AppMarkdown className="prose prose-p:mt-0 prose-p:mb-[15px] prose-p:text-justify max-w-none font-noto-serif text-[1em] leading-[1.8] text-editorial-teal [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
         {content}
       </AppMarkdown>
 

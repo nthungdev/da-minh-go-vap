@@ -51,7 +51,7 @@ export default function TributeProfileView({
           />
         )}
         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-          <h2 className="text-2xl leading-tight font-semibold text-foreground md:text-3xl">
+          <h2 className="text-2xl leading-tight font-semibold text-brand-teal md:text-3xl">
             {fullName}
           </h2>
           {subtitle?.trim() && (
@@ -78,7 +78,7 @@ export default function TributeProfileView({
         <h3 className="mb-3 text-lg font-bold text-foreground md:text-xl">
           {resolveBiographyHeading(biographyHeading, t("tributeBiography"))}
         </h3>
-        <AppMarkdown className="space-y-4 leading-[1.8] text-foreground md:text-justify [&_h1]:text-base md:[&_h1]:text-lg [&_h2]:text-base md:[&_h2]:text-lg [&_h3]:text-base">
+        <AppMarkdown className="space-y-4 leading-[1.8] text-foreground md:text-justify [&_h1]:text-base [&_h1]:text-brand-orange md:[&_h1]:text-lg [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-base [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal md:[&_h2:not(#footnote-label,#user-content-footnote-label)]:text-lg [&_h3]:text-base">
           {biography}
         </AppMarkdown>
       </section>
