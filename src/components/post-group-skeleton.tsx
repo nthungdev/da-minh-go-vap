@@ -9,6 +9,23 @@ interface PostGroupSkeletonProps {
 }
 
 /**
+ * Loading placeholder matching `AppPostCard` inside a sidebar post list:
+ * stacked 16:9 card with a 2-line title block on mobile (`< lg`) and a
+ * compact `56px` horizontal row on desktop (`>= lg`).
+ */
+export function PostListItemSkeleton() {
+  return (
+    <div className="flex w-full min-w-0 flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface motion-safe:animate-pulse lg:h-14 lg:flex-row lg:gap-x-2 lg:border-transparent">
+      <div className="aspect-video w-full shrink-0 rounded-t-xl bg-surface-muted lg:h-full lg:w-auto lg:rounded-xl" />
+      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 px-3 py-2 lg:px-0 lg:py-1.5">
+        <div className="h-3.5 w-11/12 rounded-sm bg-surface-muted" />
+        <div className="h-3.5 w-2/3 rounded-sm bg-surface-muted" />
+      </div>
+    </div>
+  );
+}
+
+/**
  * Suspense fallback for `PostGroup`. Mirrors the grid/list geometry (header,
  * card aspect ratios, row heights) so streamed posts replace it in place.
  */
@@ -29,14 +46,13 @@ export default function PostGroupSkeleton({
           </AppSectionHeader>
         )}
         <ul
-          className="relative flex flex-col gap-2 rounded-lg p-2"
+          className="relative flex flex-col gap-3 rounded-lg p-2 lg:gap-2"
           aria-hidden="true"
         >
           {items.map((index) => (
-            <li
-              key={index}
-              className="block h-14 w-full rounded-xl bg-surface-muted motion-safe:animate-pulse"
-            />
+            <li key={index} className="block w-full min-w-0">
+              <PostListItemSkeleton />
+            </li>
           ))}
         </ul>
       </div>
