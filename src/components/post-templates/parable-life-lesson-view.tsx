@@ -56,12 +56,12 @@ export default function ParableLifeLessonView({ block }: Props) {
               return (
                 <aside
                   key={itemKey}
-                  className="mt-7 flex gap-1.5 rounded-2xl border-l-4 border-callout-accent bg-callout-bg-alt px-4 py-5 leading-[1.9] text-callout-text sm:px-6"
+                  className="mt-7 flex gap-1.5 rounded-2xl border-l-4 border-callout-accent bg-callout-bg-alt px-4 py-5 text-base leading-[1.8] text-callout-text sm:px-6 md:text-lg lg:text-xl"
                 >
                   <span aria-hidden="true" className="shrink-0">
                     ❤️
                   </span>
-                  <AppMarkdown className="min-w-0 flex-1 leading-[1.9] [&_p+p]:mt-4">
+                  <AppMarkdown className="min-w-0 flex-1 leading-[1.8] [&_p+p]:mt-4">
                     {item.content}
                   </AppMarkdown>
                 </aside>
@@ -71,7 +71,7 @@ export default function ParableLifeLessonView({ block }: Props) {
             return (
               <AppMarkdown
                 key={itemKey}
-                className="text-base leading-[1.9] hyphens-auto text-foreground md:text-justify md:text-lg [&_p+p]:mt-6 [&_strong]:font-bold [&_strong]:text-primary"
+                className="text-base leading-[1.8] hyphens-auto text-foreground md:text-justify md:text-lg lg:text-xl [&_p+p]:mt-6 [&_strong]:font-bold [&_strong]:text-primary"
               >
                 {item.content}
               </AppMarkdown>

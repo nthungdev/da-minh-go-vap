@@ -21,7 +21,7 @@ function QuoteColumn({ quote, caption, className }: QuoteColumnProps) {
         className,
       )}
     >
-      <blockquote className="relative rounded-lg border-2 border-border-warm bg-surface px-5 py-8 text-center text-xl leading-[1.9] [overflow-wrap:anywhere] text-editorial-quote shadow-inset sm:px-6 sm:text-2xl md:px-8 md:py-12 md:text-3xl">
+      <blockquote className="relative rounded-lg border-2 border-border-warm bg-surface px-5 py-8 text-center text-xl leading-[1.9] [overflow-wrap:anywhere] text-editorial-quote shadow-inset sm:px-6 sm:text-2xl md:px-8 md:py-12 md:text-3xl lg:text-[2rem]">
         <span
           aria-hidden="true"
           className="absolute -top-6 left-2.5 text-7xl leading-[1.9] text-editorial-mark opacity-30"

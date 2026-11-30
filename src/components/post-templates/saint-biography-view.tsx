@@ -11,7 +11,7 @@ interface Props {
 }
 
 const SECTION_HEADING =
-  "mt-8 mb-5 text-lg leading-snug font-bold text-secondary sm:text-xl";
+  "mt-8 mb-5 text-lg leading-snug font-bold text-secondary sm:text-xl lg:text-2xl";
 
 export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const Heading = isTitleHidden ? "h1" : "h2";
@@ -35,7 +35,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const { timeline, virtues, prayer } = mainContent;
 
   return (
-    <article className="mx-auto max-w-[1140px] rounded-2xl border border-border bg-surface p-card-sm text-lg text-foreground shadow-md md:p-8 md:text-xl">
+    <article className="mx-auto max-w-[1140px] rounded-2xl border border-border bg-surface p-card-sm text-lg text-foreground shadow-md md:p-8 md:text-xl lg:text-[1.3125rem]">
       <header className="mb-8 flex flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
         {portraitMedia?.url && (
           <Image
@@ -102,7 +102,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
                 key={virtue.id ?? idx}
                 className="rounded-xl border border-border-subtle bg-surface-muted p-card-sm md:p-card"
               >
-                <VirtueHeading className="mb-4 text-base leading-normal font-bold text-primary sm:text-lg">
+                <VirtueHeading className="mb-4 text-lg leading-normal font-bold text-primary md:text-xl lg:text-[1.375rem]">
                   ✦ {virtue.title}
                 </VirtueHeading>
                 <AppMarkdown className="space-y-4 md:text-justify [&_p]:leading-[1.9] md:[&_p]:leading-[1.7]">

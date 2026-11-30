@@ -22,7 +22,7 @@ export default function CatechismQASeriesView({ block, isTitleHidden }: Props) {
       >
         {title}
       </Heading>
-      <AppMarkdown className="mb-5 space-y-3 border-l-4 border-secondary pl-3 text-justify text-lg leading-relaxed text-primary md:text-xl">
+      <AppMarkdown className="mb-5 space-y-3 border-l-4 border-secondary pl-3 text-justify text-lg leading-relaxed text-primary md:text-xl lg:text-[1.375rem]">
         {introduction}
       </AppMarkdown>
 
@@ -41,10 +41,10 @@ export default function CatechismQASeriesView({ block, isTitleHidden }: Props) {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <SectionHeading className="text-lg font-bold break-words text-editorial-teal-deep md:text-xl">
+              <SectionHeading className="text-lg font-bold break-words text-editorial-teal-deep md:text-xl lg:text-2xl">
                 {item.title}
               </SectionHeading>
-              <AppMarkdown className="text-justify text-base leading-[1.75] text-foreground md:text-lg [&_p]:mt-1.5">
+              <AppMarkdown className="text-justify text-base leading-[1.75] text-foreground md:text-lg lg:text-xl [&_p]:mt-1.5">
                 {item.body}
               </AppMarkdown>
             </div>

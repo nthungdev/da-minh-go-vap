@@ -36,7 +36,7 @@ export default function GospelReflectionCardView({
     : t("viewGospel");
 
   return (
-    <article className="rounded-2xl border border-border bg-linear-to-b from-surface to-surface-subtle p-card-sm text-base text-foreground shadow-md sm:p-card sm:text-lg">
+    <article className="rounded-2xl border border-border bg-linear-to-b from-surface to-surface-subtle p-card-sm text-base text-foreground shadow-md sm:p-card sm:text-lg lg:text-xl">
       <div className="relative mb-2.5 flex flex-wrap items-center gap-3.5 empty:hidden">
         {liturgyMeta && (
           <span className="rounded-lg bg-accent px-3 py-2 text-sm leading-snug font-semibold text-accent-foreground">
@@ -75,7 +75,7 @@ export default function GospelReflectionCardView({
         </Heading>
       )}
 
-      <div className="flow-root text-[0.98em] leading-[1.68]">
+      <div className="flow-root text-[1em] leading-[1.75]">
         {imageMedia?.url && (
           <figure className="mb-5 max-w-full md:float-left md:mr-5 md:mb-4 md:w-[40%]">
             <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-surface-muted">
@@ -98,7 +98,7 @@ export default function GospelReflectionCardView({
           </figure>
         )}
 
-        <AppMarkdown className="prose prose-p:my-2.5 prose-p:text-justify prose-li:text-justify max-w-none text-[1em] leading-[1.68] text-ink">
+        <AppMarkdown className="prose prose-p:my-2.5 prose-p:text-justify prose-li:text-justify max-w-none text-[1em] leading-[1.75] text-ink">
           {body}
         </AppMarkdown>
       </div>

@@ -75,10 +75,10 @@ export default function TributeProfileView({
       </header>
 
       <section className="mt-8">
-        <h3 className="mb-3 text-lg font-bold text-foreground md:text-xl">
+        <h3 className="mb-3 text-lg font-bold text-foreground md:text-xl lg:text-2xl">
           {resolveBiographyHeading(biographyHeading, t("tributeBiography"))}
         </h3>
-        <AppMarkdown className="space-y-4 leading-[1.8] text-foreground md:text-justify [&_h1]:text-base md:[&_h1]:text-lg [&_h2]:text-base md:[&_h2]:text-lg [&_h3]:text-base">
+        <AppMarkdown className="space-y-4 text-base leading-[1.8] text-foreground md:text-justify md:text-lg lg:text-xl [&_h1]:text-xl md:[&_h1]:text-2xl [&_h2]:text-lg md:[&_h2]:text-xl lg:[&_h2]:text-2xl [&_h3]:text-base md:[&_h3]:text-lg lg:[&_h3]:text-xl">
           {biography}
         </AppMarkdown>
       </section>

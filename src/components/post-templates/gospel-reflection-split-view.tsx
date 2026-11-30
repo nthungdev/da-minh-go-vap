@@ -30,7 +30,7 @@ export default function GospelReflectionSplitView({
   } = block;
 
   return (
-    <article className="rounded-2xl border border-border bg-linear-to-b from-surface to-surface-subtle p-card-sm text-[clamp(16px,1.1vw,19px)] leading-[1.7] text-foreground shadow-md sm:p-card">
+    <article className="rounded-2xl border border-border bg-linear-to-b from-surface to-surface-subtle p-card-sm text-base leading-[1.75] text-foreground shadow-md sm:p-card md:text-lg lg:text-xl">
       <header className="mb-3 flex flex-wrap items-center gap-3">
         <span className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-accent-foreground">
           {liturgyDate}
@@ -53,12 +53,12 @@ export default function GospelReflectionSplitView({
             <p className="my-[0.7em] text-justify italic">{keyVerse}</p>
           )}
 
-          <AppMarkdown className="prose prose-p:my-[0.7em] prose-p:text-justify max-w-none text-[1em] leading-[1.7] text-foreground">
+          <AppMarkdown className="prose prose-p:my-[0.7em] prose-p:text-justify max-w-none text-[1em] leading-[1.75] text-foreground">
             {reflection}
           </AppMarkdown>
 
           {prayer && (
-            <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify mt-4 max-w-none rounded-lg border-l-4 border-callout-border bg-callout-bg px-4 py-3.5 text-[1em] leading-[1.7] text-callout-text italic">
+            <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify mt-4 max-w-none rounded-lg border-l-4 border-callout-border bg-callout-bg px-4 py-3.5 text-[1em] leading-[1.75] text-callout-text italic">
               {prayer}
             </AppMarkdown>
           )}
@@ -75,7 +75,7 @@ export default function GospelReflectionSplitView({
 
             <AppMarkdown
               className={cn(
-                "prose prose-p:my-[0.5em] prose-p:text-justify max-w-none text-[0.95em] leading-[1.7] text-foreground",
+                "prose prose-p:my-[0.5em] prose-p:text-justify max-w-none text-[0.95em] leading-[1.75] text-foreground",
                 PLAIN_BLOCKQUOTE,
               )}
             >

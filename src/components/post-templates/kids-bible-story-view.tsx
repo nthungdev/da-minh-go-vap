@@ -53,7 +53,7 @@ export default function KidsBibleStoryView({ block, isTitleHidden }: Props) {
 
       <div className="rounded-xl border border-border p-card-sm text-base md:p-card md:text-xl">
         {summaryCard?.intro && (
-          <AppMarkdown className="mb-2.5 space-y-3 text-justify leading-normal [&_strong]:font-bold">
+          <AppMarkdown className="mb-2.5 space-y-3 text-justify leading-[1.75] [&_strong]:font-bold">
             {summaryCard.intro}
           </AppMarkdown>
         )}
@@ -63,7 +63,7 @@ export default function KidsBibleStoryView({ block, isTitleHidden }: Props) {
             {takeaways.map((item, idx) => (
               <li
                 key={item.id ?? idx}
-                className="relative pl-7 text-justify leading-normal"
+                className="relative pl-7 text-justify leading-[1.75]"
               >
                 <span
                   aria-hidden="true"
@@ -79,7 +79,7 @@ export default function KidsBibleStoryView({ block, isTitleHidden }: Props) {
         )}
 
         {content && (
-          <AppMarkdown className="prose prose-p:text-justify prose-li:text-justify mt-4 max-w-none text-base leading-relaxed text-foreground md:text-lg">
+          <AppMarkdown className="prose prose-p:text-justify prose-li:text-justify mt-4 max-w-none text-base leading-[1.75] text-foreground md:text-lg lg:text-xl">
             {content}
           </AppMarkdown>
         )}

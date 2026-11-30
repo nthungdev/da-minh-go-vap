@@ -11,8 +11,8 @@ interface Props {
 
 const MARKDOWN_CLASS_NAME = [
   "leading-[1.8] [&_p]:mb-4 [&_p]:text-justify",
-  "[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary sm:[&_h3]:text-lg",
-  "[&_h4]:mt-6 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-primary sm:[&_h4]:text-lg",
+  "[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary sm:[&_h3]:text-lg lg:[&_h3]:text-xl",
+  "[&_h4]:mt-6 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-primary sm:[&_h4]:text-lg lg:[&_h4]:text-xl",
   "[&_ul]:mb-4 [&_ul]:ml-6 [&_ul]:list-none [&_ul_ul]:mb-0",
   "[&_li>p]:mb-0 [&_li>p]:text-left",
   "[&_blockquote]:my-6 [&_blockquote]:rounded-lg [&_blockquote]:border-l-4 [&_blockquote]:border-callout-accent [&_blockquote]:bg-callout-bg-alt [&_blockquote]:pl-4 [&_blockquote]:text-ink-muted [&_blockquote]:italic",
@@ -39,7 +39,7 @@ export default function DominicanSpiritualityView({
   } = block;
 
   return (
-    <article className="w-full rounded-3xl border border-border bg-surface p-card-sm text-base leading-[1.8] [overflow-wrap:anywhere] text-ink-strong shadow-md sm:p-8 sm:text-lg">
+    <article className="w-full rounded-3xl border border-border bg-surface p-card-sm text-base leading-[1.8] [overflow-wrap:anywhere] text-ink-strong shadow-md sm:p-8 sm:text-lg lg:text-xl">
       <header>
         <Heading
           className={cn(
@@ -57,7 +57,7 @@ export default function DominicanSpiritualityView({
       {points.map((p) => (
         <section key={p.id ?? p.title}>
           <SectionHeading
-            className={cn(HEADING_CLASS_NAME, "text-lg sm:text-xl")}
+            className={cn(HEADING_CLASS_NAME, "text-lg sm:text-xl lg:text-2xl")}
           >
             {p.symbol && <span aria-hidden="true">{p.symbol} </span>}
             {p.title}
