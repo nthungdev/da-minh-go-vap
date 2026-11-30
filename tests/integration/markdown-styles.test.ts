@@ -247,6 +247,7 @@ function readSafelistedClasses(safelistPath: string): string[] {
 
 async function compileGlobalsCss(): Promise<{
   themeVars: Record<string, string>;
+  markdownDeclarations: Record<string, string>;
   markdownRules: ResolvedMarkdownRule[];
   emittedClasses: Set<string>;
 }> {
@@ -257,6 +258,7 @@ async function compileGlobalsCss(): Promise<{
   const root = postcss.parse(result.css);
 
   const themeVars: Record<string, string> = {};
+  const markdownDeclarations: Record<string, string> = {};
   const markdownRules: ResolvedMarkdownRule[] = [];
 
   root.walkRules((rule) => {
@@ -264,6 +266,7 @@ async function compileGlobalsCss(): Promise<{
       Object.assign(themeVars, getDeclarations(rule));
     }
     if (rule.selector === ".markdown") {
+      Object.assign(markdownDeclarations, getDeclarations(rule));
       rule.walkRules((child) => {
         markdownRules.push({
           selectors: resolveNestedSelectors(child),
@@ -280,6 +283,7 @@ async function compileGlobalsCss(): Promise<{
 
   return {
     themeVars,
+    markdownDeclarations,
     markdownRules,
     emittedClasses: extractEmittedClasses(result.css),
   };
@@ -312,6 +316,40 @@ test("all compiled .markdown nested selectors remain scoped under .markdown", as
       );
     }
   }
+});
+
+test("compiled .markdown avoids overflow-x clipping and clamps wide media embeds", async () => {
+  const { markdownDeclarations, markdownRules } = await compiledCssPromise;
+
+  assert.equal(markdownDeclarations["max-width"], "100%");
+  assert.notEqual(
+    markdownDeclarations["overflow-x"],
+    "clip",
+    "expected .markdown not to clip horizontal popovers and tooltips",
+  );
+  assert.notEqual(
+    markdownDeclarations["overflow-x"],
+    "hidden",
+    "expected .markdown not to hide horizontal popovers and tooltips",
+  );
+  assert.notEqual(markdownDeclarations.overflow, "clip");
+  assert.notEqual(markdownDeclarations.overflow, "hidden");
+
+  const mediaClampRule = findRuleMatching(
+    markdownRules,
+    (selectors, decls) =>
+      decls["max-width"] === "100%" &&
+      selectors.some(
+        (s) =>
+          s.includes("label") &&
+          s.includes("figure") &&
+          s.includes("picture") &&
+          s.includes("iframe") &&
+          s.includes("video"),
+      ),
+    "clamping label, figure, picture, iframe, and video to max-width: 100%",
+  );
+  assert.equal(mediaClampRule.declarations["max-width"], "100%");
 });
 
 test("compiled CSS styles .markdown h1 and h2 with non-prose scoping and footnote exclusion", async () => {
