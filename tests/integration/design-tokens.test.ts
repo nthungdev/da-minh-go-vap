@@ -341,3 +341,24 @@ test("dark theme semantic color pairings satisfy WCAG AA contrast", async () => 
     `expected dark ring contrast >= 3.0:1, got ${ringRatio.toFixed(2)}:1`,
   );
 });
+
+test("brand display accent tokens match requested hex values", async () => {
+  const { lightVars } = await compiledTokensPromise;
+
+  assert.equal(
+    resolveVar("--color-brand-orange", lightVars).toLowerCase(),
+    "#ff7600",
+  );
+  assert.equal(
+    resolveVar("--color-brand-orange-hover", lightVars).toLowerCase(),
+    "#e06800",
+  );
+  assert.equal(
+    resolveVar("--color-brand-orange-active", lightVars).toLowerCase(),
+    "#c45b00",
+  );
+  assert.equal(
+    resolveVar("--color-brand-teal", lightVars).toLowerCase(),
+    "#008596",
+  );
+});
