@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./markdown-safelist.css";
 
 /* Plugins */
 @plugin "@tailwindcss/forms";
@@ -555,12 +556,12 @@
     @apply text-xl;
   }
 
-  &:where(:not(.prose)) :where(blockquote),
+  &:where(:not(.prose)) :where(blockquote:not([class])),
   & :where(blockquote).quote {
     @apply my-4 rounded-lg border-l-4 border-callout-border bg-callout-bg px-4 py-3.5 leading-relaxed font-normal text-callout-text italic;
   }
 
-  &:where(:not(.prose)) :where(blockquote p),
+  &:where(:not(.prose)) :where(blockquote:not([class]) p),
   & :where(blockquote).quote :where(p) {
     @apply my-2 first:mt-0 last:mb-0;
   }
@@ -570,7 +571,7 @@
     content: none;
   }
 
-  &:where(:not(.prose)) :where(blockquote footer),
+  &:where(:not(.prose)) :where(blockquote:not([class]) footer),
   & :where(blockquote).quote :where(footer) {
     @apply mt-2 text-right text-sm;
   }
