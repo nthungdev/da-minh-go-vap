@@ -6,6 +6,7 @@ import { fetchPostsByHiddenTags } from "@/actions/post";
 import AppPostCard from "@/components/app-post-card";
 import { PostQueryFeedback } from "@/components/app-post-grid-async";
 import AppSectionHeader from "@/components/app-section-header";
+import { PostListItemSkeleton } from "@/components/post-group-skeleton";
 import type { AppPost } from "@/definitions";
 import {
   buildPostGroupInitialData,
@@ -54,13 +55,14 @@ export default function AppPostListAsync({
         </AppSectionHeader>
       )}
       {isPending ? (
-        <div role="status" aria-busy="true" className="space-y-2 p-2">
+        <div
+          role="status"
+          aria-busy="true"
+          className="flex flex-col gap-3 rounded-lg p-2 lg:gap-2"
+        >
           <span className="sr-only">{t("loading")}</span>
           {skeletonRows.map((row) => (
-            <div
-              key={row}
-              className="h-14 rounded-xl bg-surface-muted motion-safe:animate-pulse"
-            />
+            <PostListItemSkeleton key={row} />
           ))}
         </div>
       ) : isError ? (
@@ -68,10 +70,10 @@ export default function AppPostListAsync({
       ) : resolvedPosts.length === 0 ? (
         <PostQueryFeedback />
       ) : (
-        <ul className="relative flex flex-col gap-2 rounded-lg p-2">
+        <ul className="relative flex flex-col gap-3 rounded-lg p-2 lg:gap-2">
           {resolvedPosts.map((post) => (
             <li className="block w-full min-w-0" key={post.slug}>
-              <ItemComponent post={post} className="h-14 text-sm" />
+              <ItemComponent post={post} className="text-sm lg:h-14" />
             </li>
           ))}
         </ul>
