@@ -101,6 +101,7 @@ function Narrative({ text }: { text: string }) {
       className={cn(
         "prose prose-p:my-[0.6em] prose-p:text-justify prose-li:text-justify max-w-none text-[clamp(16px,2vw,25px)] leading-[1.6] text-foreground",
         "prose-headings:text-primary prose-headings:font-bold",
+        "[&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal",
         "prose-a:text-primary prose-a:underline prose-a:underline-offset-2 hover:prose-a:text-primary-900 prose-a:font-medium",
         "prose-blockquote:border-callout-border prose-blockquote:text-foreground-muted prose-blockquote:font-normal",
         "prose-ul:list-disc prose-ol:list-decimal prose-li:marker:text-primary",
@@ -230,7 +231,7 @@ export default function EventGalleryReportView({
       <header className="mb-8 text-center">
         <Heading
           className={cn(
-            "leading-tight font-bold break-words text-secondary",
+            "leading-tight font-bold break-words text-brand-orange",
             isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
           )}
         >

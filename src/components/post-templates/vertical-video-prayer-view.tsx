@@ -38,7 +38,7 @@ export default function VerticalVideoPrayerView({ block }: Props) {
 
       <div className="flex min-w-0 flex-col justify-start text-justify text-base leading-normal text-foreground md:justify-center">
         <div>
-          <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify max-w-none text-[1em] leading-normal text-foreground [&>p:last-child]:inline">
+          <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify max-w-none text-[1em] leading-normal text-foreground [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&>p:last-child]:inline">
             {intentionPrayer}
           </AppMarkdown>
           {verse && (

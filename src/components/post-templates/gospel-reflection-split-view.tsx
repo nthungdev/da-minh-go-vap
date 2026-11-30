@@ -40,7 +40,7 @@ export default function GospelReflectionSplitView({
 
       <Heading
         className={cn(
-          "mt-2 mb-4 leading-tight font-bold break-words text-secondary",
+          "mt-2 mb-4 leading-tight font-bold break-words text-brand-orange",
           isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
         )}
       >
@@ -53,12 +53,12 @@ export default function GospelReflectionSplitView({
             <p className="my-[0.7em] text-justify italic">{keyVerse}</p>
           )}
 
-          <AppMarkdown className="prose prose-p:my-[0.7em] prose-p:text-justify max-w-none text-[1em] leading-[1.7] text-foreground">
+          <AppMarkdown className="prose prose-p:my-[0.7em] prose-p:text-justify max-w-none text-[1em] leading-[1.7] text-foreground [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
             {reflection}
           </AppMarkdown>
 
           {prayer && (
-            <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify mt-4 max-w-none rounded-lg border-l-4 border-callout-border bg-callout-bg px-4 py-3.5 text-[1em] leading-[1.7] text-callout-text italic">
+            <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify mt-4 max-w-none rounded-lg border-l-4 border-callout-border bg-callout-bg px-4 py-3.5 text-[1em] leading-[1.7] text-callout-text italic [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
               {prayer}
             </AppMarkdown>
           )}
@@ -69,13 +69,13 @@ export default function GospelReflectionSplitView({
           className="relative order-first min-w-0 rounded-xl border border-border-subtle bg-linear-to-b from-surface to-callout-bg-alt py-4 pr-4 pl-5 shadow-sm before:absolute before:inset-y-0 before:left-0 before:w-1 before:rounded before:bg-linear-to-b before:from-primary before:to-editorial-grad-end min-[900px]:order-none"
         >
           <div className="min-[900px]:sticky min-[900px]:top-24">
-            <SectionHeading className="mb-2 text-[1.05em] font-bold text-secondary">
+            <SectionHeading className="mb-2 text-[1.05em] font-bold text-brand-teal">
               {t("gospelWithPassage", { passage: gospel.passage })}
             </SectionHeading>
 
             <AppMarkdown
               className={cn(
-                "prose prose-p:my-[0.5em] prose-p:text-justify max-w-none text-[0.95em] leading-[1.7] text-foreground",
+                "prose prose-p:my-[0.5em] prose-p:text-justify max-w-none text-[0.95em] leading-[1.7] text-foreground [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal",
                 PLAIN_BLOCKQUOTE,
               )}
             >

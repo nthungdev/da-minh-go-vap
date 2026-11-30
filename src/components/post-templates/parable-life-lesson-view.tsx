@@ -61,7 +61,7 @@ export default function ParableLifeLessonView({ block }: Props) {
                   <span aria-hidden="true" className="shrink-0">
                     ❤️
                   </span>
-                  <AppMarkdown className="min-w-0 flex-1 leading-[1.9] [&_p+p]:mt-4">
+                  <AppMarkdown className="min-w-0 flex-1 leading-[1.9] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-4">
                     {item.content}
                   </AppMarkdown>
                 </aside>
@@ -71,7 +71,7 @@ export default function ParableLifeLessonView({ block }: Props) {
             return (
               <AppMarkdown
                 key={itemKey}
-                className="text-base leading-[1.9] hyphens-auto text-foreground md:text-justify md:text-lg [&_p+p]:mt-6 [&_strong]:font-bold [&_strong]:text-primary"
+                className="text-base leading-[1.9] hyphens-auto text-foreground md:text-justify md:text-lg [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-6 [&_strong]:font-bold [&_strong]:text-primary"
               >
                 {item.content}
               </AppMarkdown>
