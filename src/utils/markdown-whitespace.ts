@@ -41,6 +41,21 @@ const HTML_BLOCK_BLOCK_TAGS =
   "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
 const HTML_ATTRIBUTE =
   "\\s+[A-Za-z_:][\\w.:-]*(?:\\s*=\\s*(?:[^\\s\"'=<>`]+|'[^']*'|\"[^\"]*\"))?";
+const HTML_VALUED_ATTRIBUTE =
+  "\\s+[A-Za-z_:][\\w.:-]*\\s*=\\s*(?:[^\\s\"'=<>`]+|'[^']*'|\"[^\"]*\")";
+
+const HTML_CLOSING_TAG_START = /^<\/[A-Za-z][A-Za-z0-9-]*\s*>/;
+const STRUCTURAL_HTML_TAGS =
+  "address|article|aside|audio|blockquote|br|caption|col|colgroup|dd|details|dialog|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hr|iframe|img|input|label|legend|li|link|main|meta|nav|ol|p|picture|section|source|summary|table|tbody|td|tfoot|th|thead|tr|ul|video";
+const STRUCTURAL_HTML_OPEN_TAG_START = new RegExp(
+  `^<(?:${STRUCTURAL_HTML_TAGS})(?=[\\s/>]|$)`,
+  "i",
+);
+const ATTRIBUTED_INLINE_HTML_TAG_START = new RegExp(
+  `^<(?:a|span)(?:${HTML_ATTRIBUTE})*${HTML_VALUED_ATTRIBUTE}`,
+  "i",
+);
+const BARE_MULTILINE_INLINE_HTML_TAG_START = /^<(?:a|span)\s*$/i;
 
 interface HtmlBlockRule {
   start: RegExp;
@@ -425,7 +440,65 @@ function handleListLine(line: string, state: MarkdownWhitespaceState): boolean {
   return true;
 }
 
-function transformIndentedLine(
+/**
+ * Reports whether a trimmed line starts with an HTML closing tag, a
+ * structural/block HTML opening tag, or an attributed/multi-line `<a>` or
+ * `<span>` opening tag. Plain inline phrasing openers (`<sup>`, `<b>`,
+ * `<strong>`, `<i>`, `<em>`, bare `<span>text`) return `false` so indented
+ * prose and poetry continue to preserve leading spaces.
+ */
+function isIndentedHtmlTagLine(trimmed: string): boolean {
+  return (
+    HTML_CLOSING_TAG_START.test(trimmed) ||
+    STRUCTURAL_HTML_OPEN_TAG_START.test(trimmed) ||
+    ATTRIBUTED_INLINE_HTML_TAG_START.test(trimmed) ||
+    BARE_MULTILINE_INLINE_HTML_TAG_START.test(trimmed)
+  );
+}
+
+/**
+ * Handles indented lines that start with HTML syntax so leading spaces are not
+ * converted to visible `\u00A0` characters. Dedents 4+ space lines whenever
+ * leaving ASCII indentation would trigger a CommonMark indented code block or
+ * prevent a block-level HTML tag from closing an open paragraph.
+ */
+function tryTransformIndentedHtmlLine(
+  line: string,
+  trimmed: string,
+  indentWidth: number,
+  state: MarkdownWhitespaceState,
+): string | null {
+  if (indentWidth > 3) {
+    // Dedent 4+ space CommonMark HTML block starts (Types 2-7) so CommonMark
+    // parses them as real HTML blocks instead of `<pre><code>` blocks or
+    // paragraph continuations (e.g. `      </div>`, `    <meta ...>`).
+    if (tryOpenHtmlBlock(trimmed, trimmed, state)) {
+      state.inParagraph = false;
+      if (!state.activeHtmlBlock) {
+        trackTrailingOpenTag(trimmed, state);
+      }
+      return trimmed;
+    }
+
+    // Dedent 4+ space standalone multi-line open tags (e.g. `    <a\n  href=...>`).
+    if (tryOpenStandaloneHtmlTag(trimmed, trimmed, state)) {
+      state.inParagraph = false;
+      return trimmed;
+    }
+  }
+
+  if (!isIndentedHtmlTagLine(trimmed)) {
+    return null;
+  }
+
+  // Outside a paragraph, 4+ ASCII spaces would start an indented code block.
+  const output = !state.inParagraph && indentWidth > 3 ? trimmed : line;
+  state.inParagraph = true;
+  trackTrailingOpenTag(output, state);
+  return output;
+}
+
+function processIndentedLine(
   line: string,
   state: MarkdownWhitespaceState,
 ): string | null {
@@ -440,6 +513,8 @@ function transformIndentedLine(
   if (state.inFootnoteDefinition) {
     if (indentWidth >= 4) {
       state.sawBlankLineInFootnote = false;
+      state.inParagraph = !isIndentedBlockSyntax(spaces, rest);
+      trackTrailingOpenTag(line, state);
       return line;
     }
     if (state.sawBlankLineInFootnote) {
@@ -456,15 +531,26 @@ function transformIndentedLine(
         indentWidth < state.listContentOffset + 4);
     if (isWithinListContinuation) {
       state.sawBlankLineInList = false;
+      state.inParagraph = !isIndentedBlockSyntax(spaces, rest);
+      trackTrailingOpenTag(line, state);
       return line;
     }
     resetListState(state);
   }
 
   if (isIndentedBlockSyntax(spaces, rest)) {
+    state.inParagraph = false;
+    trackTrailingOpenTag(line, state);
     return line;
   }
 
+  const htmlLine = tryTransformIndentedHtmlLine(line, rest, indentWidth, state);
+  if (htmlLine !== null) {
+    return htmlLine;
+  }
+
+  state.inParagraph = true;
+  trackTrailingOpenTag(line, state);
   return `${convertLeadingSpacesToNbsp(spaces)}${rest}`;
 }
 
@@ -572,11 +658,8 @@ function processMarkdownLine(
     return line;
   }
 
-  const indentedLine = transformIndentedLine(line, state);
+  const indentedLine = processIndentedLine(line, state);
   if (indentedLine !== null) {
-    const leadingSpaces = line.slice(0, line.length - trimmed.length);
-    state.inParagraph = !isIndentedBlockSyntax(leadingSpaces, trimmed);
-    trackTrailingOpenTag(line, state);
     return indentedLine;
   }
 

@@ -493,3 +493,123 @@ test("aborted multi-line open tag on stray < resets standalone state", () => {
 
   assert.equal(preserveMarkdownWhitespace(input), expected);
 });
+
+test("suyniem-card-2025 meta bar renders without NBSP, empty paragraphs, or code blocks (chua-di-qua-doi-toi)", () => {
+  const input = [
+    '<div class="suyniem-card-2025">',
+    '  <article class="card">',
+    "",
+    '   <div class="meta">',
+    '      <div class="date" itemprop="datePublished" content="2026-10-16">',
+    "",
+    "",
+    "THỨ BA, 17/11/2026 — Tuần XXXIII Mùa Thường Niên",
+    "      </div>",
+    '      <span class="gospel-popup" tabindex="0">Xem Tin Mừng (Lc 19,1-10)',
+    '        <span class="gospel-content">',
+    "",
+    "",
+    "<sup>1</sup> Khi ấy, Đức Giê-su vào Giê-ri-khô, đi ngang qua thành phố ấy.",
+    "",
+    "   </span>",
+    "      </span>",
+    "    </div>",
+    "  </article>",
+    "</div>",
+  ].join("\n");
+
+  const preprocessed = preserveMarkdownWhitespace(input);
+  assert.doesNotMatch(preprocessed, /\u00A0/);
+
+  const html = renderMarkdown(preprocessed);
+  assert.doesNotMatch(html, /\u00A0/);
+  assert.doesNotMatch(html, /<pre><code/);
+  assert.doesNotMatch(html, /<p><\/p>/);
+  assert.match(
+    html,
+    /<div class="meta">\s*<div class="date"[^>]*>\s*<p>THỨ BA, 17\/11\/2026 — Tuần XXXIII Mùa Thường Niên<\/p>\s*<\/div>\s*<span class="gospel-popup" tabindex="0">Xem Tin Mừng \(Lc 19,1-10\)\s*<span class="gospel-content">\s*<p><sup>1<\/sup>/,
+  );
+});
+
+test("indented closing label and multi-line img render cleanly without NBSP or code blocks (tu-xa-da-minh-bo-to)", () => {
+  const input = [
+    '  <div class="lb-overlay">',
+    "",
+    "   <label",
+    '          for="img5"',
+    '          class="lb-close"',
+    '          aria-label="Đóng ảnh"',
+    "        >",
+    "          ×",
+    "        </label>",
+    "   <img",
+    '          src="/api/media/file/photo.jpg"',
+    '          alt="Photo">',
+    " </div>",
+  ].join("\n");
+
+  const preprocessed = preserveMarkdownWhitespace(input);
+  assert.doesNotMatch(preprocessed, /\u00A0<\/label>/);
+  assert.doesNotMatch(preprocessed, /\u00A0<img/);
+
+  const html = renderMarkdown(preprocessed);
+  assert.doesNotMatch(html, /<pre><code/);
+  assert.doesNotMatch(html, /&lt;img/);
+  assert.match(
+    html,
+    /<label for="img5" class="lb-close"[^>]*>[\s\S]*×\s*<\/label>/,
+  );
+  assert.match(
+    html,
+    /<img src="\/api\/media\/file\/photo\.jpg" alt="Photo"\/>/,
+  );
+});
+
+test("indented blockquote and meta tags after blank lines or standalone tags render as real HTML", () => {
+  const quoteInput = [
+    "      </p>",
+    "  ",
+    '     <blockquote class="quote">',
+    "Ngài nói về hòa bình.",
+    "      </blockquote>",
+  ].join("\n");
+
+  const quoteHtml = renderMarkdown(preserveMarkdownWhitespace(quoteInput));
+  assert.doesNotMatch(quoteHtml, /\u00A0/);
+  assert.doesNotMatch(quoteHtml, /<pre><code/);
+  assert.match(
+    quoteHtml,
+    /<blockquote class="quote">\s*Ngài nói về hòa bình\.\s*<\/blockquote>/,
+  );
+
+  const metaInput = [
+    '   <meta itemprop="url"',
+    '          content="/api/media/file/cover.jpg">',
+    '    <meta itemprop="width" content="600">',
+    '    <meta itemprop="height" content="400">',
+  ].join("\n");
+
+  const metaHtml = renderMarkdown(preserveMarkdownWhitespace(metaInput));
+  assert.doesNotMatch(metaHtml, /\u00A0/);
+  assert.doesNotMatch(metaHtml, /<pre><code/);
+  assert.match(metaHtml, /<meta itemProp="width" content="600"\/>/);
+  assert.match(metaHtml, /<meta itemProp="height" content="400"\/>/);
+});
+
+test("indented heading and paragraph HTML after closing </p> render without NBSP or code blocks", () => {
+  const input = [
+    "Đoạn kết thúc bằng thẻ đóng.</p>",
+    "      <h2><strong>Tin vui</strong></h2>",
+    "      <p>Cuộc sống không đơn giản chỉ là một chuỗi các sự kiện.</p>",
+    "    </article>",
+  ].join("\n");
+
+  const html = renderMarkdown(preserveMarkdownWhitespace(input));
+  assert.doesNotMatch(html, /\u00A0/);
+  assert.doesNotMatch(html, /<pre><code/);
+  assert.match(html, /<h2><strong>Tin vui<\/strong><\/h2>/);
+  assert.match(
+    html,
+    /<p>Cuộc sống không đơn giản chỉ là một chuỗi các sự kiện\.<\/p>/,
+  );
+});
