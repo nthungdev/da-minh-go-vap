@@ -48,6 +48,10 @@ const GLOBALS_CSS_PATH = path.resolve(
   WORKSPACE_ROOT,
   "src/app/(app)/globals.css",
 );
+const MARKDOWN_SAFELIST_PATH = path.resolve(
+  WORKSPACE_ROOT,
+  "src/app/(app)/markdown-safelist.css",
+);
 
 function resolveWorkspaceTarget(
   baseDir: string,
@@ -215,9 +219,36 @@ function getDeclarations(rule: Rule): Record<string, string> {
   return declarations;
 }
 
+/** Extracts unescaped class selector names from compiled Tailwind CSS. */
+function extractEmittedClasses(css: string): Set<string> {
+  const emitted = new Set<string>();
+  const classSelectorPattern =
+    /\.((?:\\[0-9a-fA-F]{1,6}\s?|\\.|[a-zA-Z0-9_-])+)/g;
+  for (const match of css.matchAll(classSelectorPattern)) {
+    const rawName = match[1];
+    if (!rawName) continue;
+    emitted.add(rawName.replace(/\\([^0-9a-fA-F])/g, "$1"));
+  }
+  return emitted;
+}
+
+/** Reads all class tokens declared inside `@source inline("...")` rules. */
+function readSafelistedClasses(safelistPath: string): string[] {
+  const source = fs.readFileSync(safelistPath, "utf8");
+  const tokens: string[] = [];
+  for (const match of source.matchAll(/@source\s+inline\("([^"]+)"\)/g)) {
+    const body = match[1] ?? "";
+    for (const token of body.split(/\s+/)) {
+      if (token) tokens.push(token);
+    }
+  }
+  return tokens;
+}
+
 async function compileGlobalsCss(): Promise<{
   themeVars: Record<string, string>;
   markdownRules: ResolvedMarkdownRule[];
+  emittedClasses: Set<string>;
 }> {
   const sourceCss = fs.readFileSync(GLOBALS_CSS_PATH, "utf8");
   const result = await postcss([tailwindcss()]).process(sourceCss, {
@@ -247,7 +278,11 @@ async function compileGlobalsCss(): Promise<{
     "expected compiled CSS to contain nested .markdown rules",
   );
 
-  return { themeVars, markdownRules };
+  return {
+    themeVars,
+    markdownRules,
+    emittedClasses: extractEmittedClasses(result.css),
+  };
 }
 
 function findRuleMatching(
@@ -348,7 +383,7 @@ test("compiled CSS styles .markdown non-prose blockquote, blockquote.quote, and 
       selectors.some(
         (s) =>
           s.includes(".markdown:where(:not(.prose))") &&
-          s.includes("blockquote"),
+          s.includes("blockquote:not([class])"),
       ) &&
       selectors.some(
         (s) =>
@@ -356,7 +391,7 @@ test("compiled CSS styles .markdown non-prose blockquote, blockquote.quote, and 
           s.includes("blockquote") &&
           s.includes(".quote"),
       ),
-    "non-prose blockquote and .markdown .quote card styles",
+    "non-prose classless blockquote and .markdown .quote card styles",
   );
   assert.equal(
     quoteRule.declarations["background-color"],
@@ -388,7 +423,7 @@ test("compiled CSS styles .markdown non-prose blockquote, blockquote.quote, and 
       selectors.some(
         (s) =>
           s.includes(".markdown:where(:not(.prose))") &&
-          s.includes("blockquote") &&
+          s.includes("blockquote:not([class])") &&
           s.includes("footer"),
       ) &&
       selectors.some(
@@ -402,6 +437,58 @@ test("compiled CSS styles .markdown non-prose blockquote, blockquote.quote, and 
   assert.equal(footerRule.declarations["text-align"], "right");
   assert.equal(footerRule.declarations["font-size"], "var(--text-sm)");
   assert.ok(footerRule.declarations["margin-top"]);
+});
+
+test("compiled CSS emits every legacy raw-HTML markdown Tailwind class from markdown-safelist.css", async () => {
+  const { emittedClasses } = await compiledCssPromise;
+  const safelisted = readSafelistedClasses(MARKDOWN_SAFELIST_PATH);
+
+  assert.equal(
+    safelisted.length,
+    88,
+    "expected all 88 audited production HTML Tailwind classes in markdown-safelist.css",
+  );
+
+  // Explicit guard for classes previously purged by storefront token migrations
+  const criticalLegacyClasses = [
+    "gap-8",
+    "text-gray-500",
+    "duration-300",
+    "text-gray-700",
+    "p-8",
+    "space-y-10",
+    "lg:text-xl",
+    "bg-gray-50",
+    "border-blue-500",
+    "mb-12",
+    "lg:text-[25px]",
+    "md:grid-cols-1",
+    "md:text-4xl",
+    "basis-[30%]",
+    "basis-[70%]",
+    "max-h-72",
+    "h-80",
+    "min-w-[250px]",
+    "h-[300px]",
+    "text-blue-600",
+    "my-8",
+    "aspect-[4/3]",
+  ];
+  for (const className of criticalLegacyClasses) {
+    assert.ok(
+      safelisted.includes(className),
+      `expected "${className}" in markdown-safelist.css`,
+    );
+  }
+
+  const missing = safelisted.filter(
+    (className) => !emittedClasses.has(className),
+  );
+  assert.deepEqual(
+    missing,
+    [],
+    `expected compiled globals.css to emit all safelisted classes; missing: ${missing.join(", ")}`,
+  );
 });
 
 test("AppMarkdown renders h1, h2, and standard markdown blockquote inside .markdown", () => {
