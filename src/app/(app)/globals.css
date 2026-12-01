@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "./markdown-safelist.css";
 
 /* Plugins */
 @plugin "@tailwindcss/forms";
@@ -195,6 +194,12 @@
   --color-secondary-900: #7c2d12;
   --color-secondary-950: #431407;
   --color-secondary: var(--color-secondary-700);
+
+  /* Brand display accents for tag pills and post-template headings */
+  --color-brand-orange: #ff7600;
+  --color-brand-orange-hover: #e06800;
+  --color-brand-orange-active: #c45b00;
+  --color-brand-teal: #008596;
 
   /* Editorial surfaces, callouts, and ink tokens */
   --color-surface-warm: #faf8f5;
@@ -528,9 +533,9 @@
 }
 
 @utility markdown {
-  @apply max-w-full min-w-0 overflow-x-clip leading-6;
+  @apply max-w-full min-w-0 leading-6 break-words;
 
-  & :where(label, figure, picture) {
+  & :where(label, figure, picture, iframe, video, svg) {
     max-width: 100%;
   }
 

@@ -11,7 +11,7 @@ interface Props {
 }
 
 const SECTION_HEADING =
-  "mt-8 mb-5 text-lg leading-snug font-bold text-secondary sm:text-xl lg:text-2xl";
+  "mt-8 mb-5 text-lg leading-snug font-bold text-brand-teal sm:text-xl lg:text-2xl";
 
 export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const Heading = isTitleHidden ? "h1" : "h2";
@@ -54,7 +54,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
         <div className="min-w-0 flex-1">
           <Heading
             className={cn(
-              "mb-3 leading-tight font-bold break-words text-secondary",
+              "mb-3 leading-tight font-bold break-words text-brand-orange",
               isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
             )}
           >
@@ -105,7 +105,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
                 <VirtueHeading className="mb-4 text-base leading-normal font-bold text-primary md:text-lg lg:text-xl">
                   ✦ {virtue.title}
                 </VirtueHeading>
-                <AppMarkdown className="space-y-4 md:text-justify [&_p]:leading-[1.9] md:[&_p]:leading-[1.7]">
+                <AppMarkdown className="space-y-4 md:text-justify [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p]:leading-[1.9] md:[&_p]:leading-[1.7]">
                   {virtue.body}
                 </AppMarkdown>
               </div>
@@ -119,7 +119,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
           <SectionHeading className={SECTION_HEADING}>
             3. {t("saintPrayer")}
           </SectionHeading>
-          <AppMarkdown className="space-y-3 rounded-lg border-l-4 border-secondary bg-warning-subtle p-card-sm text-foreground italic md:p-card [&_p]:leading-[1.8]">
+          <AppMarkdown className="space-y-3 rounded-lg border-l-4 border-secondary bg-warning-subtle p-card-sm text-foreground italic md:p-card [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p]:leading-[1.8]">
             {prayer}
           </AppMarkdown>
         </section>
@@ -134,7 +134,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
       {references && (
         <div className="mt-5 rounded-lg border border-border-subtle bg-surface-muted px-5 py-4 text-sm leading-[1.8] [overflow-wrap:anywhere] md:text-base">
           <p className="font-bold text-primary">{t("references")}:</p>
-          <AppMarkdown className="[&_a]:rounded-sm [&_a]:text-primary [&_a]:transition-colors [&_a]:duration-150 [&_a]:hover:text-primary-900 [&_a]:hover:underline [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-ring [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:outline-none [&_a]:active:text-primary-950 [&_a]:motion-reduce:transition-none">
+          <AppMarkdown className="[&_a]:rounded-sm [&_a]:text-primary [&_a]:transition-colors [&_a]:duration-150 [&_a]:hover:text-primary-900 [&_a]:hover:underline [&_a]:focus-visible:ring-2 [&_a]:focus-visible:ring-ring [&_a]:focus-visible:ring-offset-2 [&_a]:focus-visible:outline-none [&_a]:active:text-primary-950 [&_a]:motion-reduce:transition-none [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
             {references}
           </AppMarkdown>
         </div>

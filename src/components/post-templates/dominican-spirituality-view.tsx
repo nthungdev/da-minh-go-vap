@@ -11,6 +11,7 @@ interface Props {
 
 const MARKDOWN_CLASS_NAME = [
   "leading-[1.8] [&_p]:mb-4 [&_p]:text-justify",
+  "[&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal",
   "[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary sm:[&_h3]:text-lg lg:[&_h3]:text-xl",
   "[&_h4]:mt-6 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-primary sm:[&_h4]:text-lg lg:[&_h4]:text-xl",
   "[&_ul]:mb-4 [&_ul]:ml-6 [&_ul]:list-none [&_ul_ul]:mb-0",
@@ -19,7 +20,7 @@ const MARKDOWN_CLASS_NAME = [
 ].join(" ");
 
 const HEADING_CLASS_NAME =
-  "mt-8 mb-4 text-center leading-tight font-bold break-words text-secondary uppercase";
+  "mt-8 mb-4 text-center leading-tight font-bold break-words uppercase";
 
 export default function DominicanSpiritualityView({
   block,
@@ -44,6 +45,7 @@ export default function DominicanSpiritualityView({
         <Heading
           className={cn(
             HEADING_CLASS_NAME,
+            "text-brand-orange",
             isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
           )}
         >
@@ -57,7 +59,10 @@ export default function DominicanSpiritualityView({
       {points.map((p) => (
         <section key={p.id ?? p.title}>
           <SectionHeading
-            className={cn(HEADING_CLASS_NAME, "text-lg sm:text-xl lg:text-2xl")}
+            className={cn(
+              HEADING_CLASS_NAME,
+              "text-lg text-brand-teal sm:text-xl lg:text-2xl",
+            )}
           >
             {p.symbol && <span aria-hidden="true">{p.symbol} </span>}
             {p.title}
