@@ -103,7 +103,7 @@ export default function NewsArticleFeaturedView({ block }: Props) {
     ALIGNMENT_CLASSES[imageAlignment ?? "left"] ?? ALIGNMENT_CLASSES.left;
 
   return (
-    <article className="flow-root font-noto-serif text-lg leading-[1.8] text-editorial-teal md:text-[1.45rem] lg:text-[1.55rem]">
+    <article className="flow-root font-noto-serif text-base leading-[1.8] text-editorial-teal md:text-lg lg:text-xl">
       {imageMedia?.url && (
         <figure
           className={cn(

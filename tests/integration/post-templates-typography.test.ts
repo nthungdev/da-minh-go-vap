@@ -9,8 +9,7 @@ const POST_TEMPLATES_DIR = path.resolve(
   "src/components/post-templates",
 );
 
-const TEMPLATE_FILES = [
-  "bilingual-quote-card-view.tsx",
+const BODY_TEMPLATE_FILES = [
   "catechism-qa-series-view.tsx",
   "dominican-spirituality-view.tsx",
   "event-gallery-report-view.tsx",
@@ -24,21 +23,33 @@ const TEMPLATE_FILES = [
   "vertical-video-prayer-view.tsx",
 ] as const;
 
-const DESKTOP_BODY_SIZE_PATTERN =
-  /\b(?:lg:text-xl|lg:text-\[1\.3125rem\]|lg:text-\[1\.55rem\]|lg:text-\[2rem\]|md:text-\[clamp\(18px,2vw,26px\)\])/;
-
 function readTemplateSource(fileName: string): string {
   return fs.readFileSync(path.join(POST_TEMPLATES_DIR, fileName), "utf8");
 }
 
-test("all 12 post templates define increased desktop body font sizes", () => {
-  for (const fileName of TEMPLATE_FILES) {
+test("all 11 body-prose post templates use 16px mobile and 20px desktop body font sizes", () => {
+  for (const fileName of BODY_TEMPLATE_FILES) {
     const source = readTemplateSource(fileName);
 
     assert.match(
       source,
-      DESKTOP_BODY_SIZE_PATTERN,
-      `expected ${fileName} to define increased desktop body font size`,
+      /\btext-base\b/,
+      `expected ${fileName} to define 16px (text-base) mobile body font size`,
+    );
+    assert.match(
+      source,
+      /\blg:text-xl\b/,
+      `expected ${fileName} to define 20px (lg:text-xl) desktop body font size`,
     );
   }
+});
+
+test("bilingual quote card keeps display quote typography on desktop", () => {
+  const source = readTemplateSource("bilingual-quote-card-view.tsx");
+
+  assert.match(
+    source,
+    /\blg:text-\[2rem\]/,
+    "expected bilingual-quote-card-view.tsx to define desktop quote font size",
+  );
 });

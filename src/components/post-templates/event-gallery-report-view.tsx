@@ -99,7 +99,7 @@ function Narrative({ text }: { text: string }) {
   return (
     <AppMarkdown
       className={cn(
-        "prose prose-p:my-[0.6em] prose-p:text-justify prose-li:text-justify max-w-none text-base leading-[1.7] text-foreground md:text-[clamp(18px,2vw,26px)]",
+        "prose prose-p:my-[0.6em] prose-p:text-justify prose-li:text-justify max-w-none text-base leading-[1.7] text-foreground md:text-lg lg:text-xl",
         "prose-headings:text-primary prose-headings:font-bold",
         "prose-a:text-primary prose-a:underline prose-a:underline-offset-2 hover:prose-a:text-primary-900 prose-a:font-medium",
         "prose-blockquote:border-callout-border prose-blockquote:text-foreground-muted prose-blockquote:font-normal",
