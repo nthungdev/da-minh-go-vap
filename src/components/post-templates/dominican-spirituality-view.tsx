@@ -10,11 +10,9 @@ interface Props {
 }
 
 const MARKDOWN_CLASS_NAME = [
-  "leading-[1.8] [&_p]:mb-4 [&_p]:text-justify",
+  "prose prose-p:mt-0 prose-p:mb-4 prose-p:text-justify prose-ul:my-0 prose-ul:mb-4 prose-ul:ml-6 prose-ul:list-none prose-li:my-0 prose-li:p-0 max-w-none text-[1em] leading-[1.8] text-ink-strong",
   "[&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal",
-  "[&_h3]:mt-6 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-primary sm:[&_h3]:text-lg",
-  "[&_h4]:mt-6 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-primary sm:[&_h4]:text-lg",
-  "[&_ul]:mb-4 [&_ul]:ml-6 [&_ul]:list-none [&_ul_ul]:mb-0",
+  "[&_ul_ul]:mb-0",
   "[&_li>p]:mb-0 [&_li>p]:text-left",
   "[&_blockquote]:my-6 [&_blockquote]:rounded-lg [&_blockquote]:border-l-4 [&_blockquote]:border-callout-accent [&_blockquote]:bg-callout-bg-alt [&_blockquote]:pl-4 [&_blockquote]:text-ink-muted [&_blockquote]:italic",
 ].join(" ");
@@ -40,13 +38,15 @@ export default function DominicanSpiritualityView({
   } = block;
 
   return (
-    <article className="w-full rounded-3xl border border-border bg-surface p-card-sm text-base leading-[1.8] [overflow-wrap:anywhere] text-ink-strong shadow-md sm:p-8 sm:text-lg">
+    <article className="w-full rounded-3xl border border-border bg-surface p-card-sm text-base leading-[1.8] [overflow-wrap:anywhere] text-ink-strong shadow-md sm:p-8 sm:text-lg lg:text-xl">
       <header>
         <Heading
           className={cn(
             HEADING_CLASS_NAME,
             "text-brand-orange",
-            isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+            isTitleHidden
+              ? "text-2xl sm:text-3xl lg:text-4xl"
+              : "text-xl sm:text-2xl lg:text-3xl",
           )}
         >
           {reflectionTitle}
@@ -61,7 +61,7 @@ export default function DominicanSpiritualityView({
           <SectionHeading
             className={cn(
               HEADING_CLASS_NAME,
-              "text-lg text-brand-teal sm:text-xl",
+              "text-lg text-brand-teal sm:text-xl lg:text-2xl",
             )}
           >
             {p.symbol && <span aria-hidden="true">{p.symbol} </span>}

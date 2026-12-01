@@ -11,7 +11,7 @@ interface Props {
 }
 
 const SECTION_HEADING =
-  "mt-8 mb-5 text-lg leading-snug font-bold text-brand-teal sm:text-xl";
+  "mt-8 mb-5 text-lg leading-snug font-bold text-brand-teal sm:text-xl lg:text-2xl";
 
 export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const Heading = isTitleHidden ? "h1" : "h2";
@@ -35,7 +35,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const { timeline, virtues, prayer } = mainContent;
 
   return (
-    <article className="mx-auto max-w-[1140px] rounded-2xl border border-border bg-surface p-card-sm text-lg text-foreground shadow-md md:p-8 md:text-xl">
+    <article className="mx-auto max-w-[1140px] rounded-2xl border border-border bg-surface p-card-sm text-base text-foreground shadow-md md:p-8 md:text-lg lg:text-xl">
       <header className="mb-8 flex flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
         {portraitMedia?.url && (
           <Image
@@ -55,7 +55,9 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
           <Heading
             className={cn(
               "mb-3 leading-tight font-bold break-words text-brand-orange",
-              isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+              isTitleHidden
+                ? "text-2xl sm:text-3xl lg:text-4xl"
+                : "text-xl sm:text-2xl lg:text-3xl",
             )}
           >
             {saintName}
@@ -102,10 +104,10 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
                 key={virtue.id ?? idx}
                 className="rounded-xl border border-border-subtle bg-surface-muted p-card-sm md:p-card"
               >
-                <VirtueHeading className="mb-4 text-base leading-normal font-bold text-primary sm:text-lg">
+                <VirtueHeading className="mb-4 text-base leading-normal font-bold text-primary md:text-lg lg:text-[1.375rem]">
                   ✦ {virtue.title}
                 </VirtueHeading>
-                <AppMarkdown className="space-y-4 md:text-justify [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p]:leading-[1.9] md:[&_p]:leading-[1.7]">
+                <AppMarkdown className="prose prose-p:my-2 prose-p:text-justify max-w-none text-[1em] leading-[1.9] md:leading-[1.7] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
                   {virtue.body}
                 </AppMarkdown>
               </div>
@@ -119,7 +121,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
           <SectionHeading className={SECTION_HEADING}>
             3. {t("saintPrayer")}
           </SectionHeading>
-          <AppMarkdown className="space-y-3 rounded-lg border-l-4 border-secondary bg-warning-subtle p-card-sm text-foreground italic md:p-card [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p]:leading-[1.8]">
+          <AppMarkdown className="prose prose-p:my-1.5 prose-p:text-foreground max-w-none rounded-lg border-l-4 border-secondary bg-warning-subtle p-card-sm text-[1em] leading-[1.8] text-foreground italic md:p-card [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
             {prayer}
           </AppMarkdown>
         </section>
