@@ -42,6 +42,7 @@ export default async function AppPage({
 
       {shouldShowDecorativeGraphic && (
         <div className="relative">
+          {/* Extend 1px below the banner bottom edge so subpixel scaling does not expose a 1px seam from the underlying banner */}
           <picture className="pointer-events-none absolute right-0 -bottom-px left-0 z-10 block w-full select-none">
             {imageMobileUrl && (
               <source
