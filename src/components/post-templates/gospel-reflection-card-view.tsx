@@ -68,7 +68,9 @@ export default function GospelReflectionCardView({
         <Heading
           className={cn(
             "mt-1.5 mb-3.5 text-center leading-tight font-bold break-words text-brand-orange",
-            isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+            isTitleHidden
+              ? "text-2xl sm:text-3xl lg:text-4xl"
+              : "text-xl sm:text-2xl lg:text-3xl",
           )}
         >
           {headline}

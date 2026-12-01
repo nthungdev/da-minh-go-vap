@@ -44,16 +44,18 @@ export default function KidsBibleStoryView({ block, isTitleHidden }: Props) {
       <Heading
         className={cn(
           "mt-3.5 mb-2 leading-tight font-bold tracking-tight break-words text-brand-orange",
-          isTitleHidden ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+          isTitleHidden
+            ? "text-2xl sm:text-3xl lg:text-4xl"
+            : "text-xl sm:text-2xl lg:text-3xl",
         )}
       >
         {title}
       </Heading>
       <p className="mb-3.5 text-sm text-foreground-muted">{subtitle}</p>
 
-      <div className="rounded-xl border border-border p-card-sm text-base md:p-card md:text-xl">
+      <div className="rounded-xl border border-border p-card-sm text-base md:p-card md:text-lg lg:text-xl">
         {summaryCard?.intro && (
-          <AppMarkdown className="mb-2.5 space-y-3 text-justify leading-[1.75] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_strong]:font-bold">
+          <AppMarkdown className="prose prose-p:my-1.5 prose-p:text-justify prose-strong:font-bold mb-2.5 max-w-none text-[1em] leading-[1.75] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal">
             {summaryCard.intro}
           </AppMarkdown>
         )}

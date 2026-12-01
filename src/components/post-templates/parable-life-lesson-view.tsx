@@ -61,7 +61,7 @@ export default function ParableLifeLessonView({ block }: Props) {
                   <span aria-hidden="true" className="shrink-0">
                     ❤️
                   </span>
-                  <AppMarkdown className="min-w-0 flex-1 leading-[1.8] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-4">
+                  <AppMarkdown className="prose prose-p:my-0 prose-p:text-justify prose-p:text-callout-text max-w-none min-w-0 flex-1 text-[1em] leading-[1.8] [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-4">
                     {item.content}
                   </AppMarkdown>
                 </aside>
@@ -71,7 +71,7 @@ export default function ParableLifeLessonView({ block }: Props) {
             return (
               <AppMarkdown
                 key={itemKey}
-                className="text-base leading-[1.8] hyphens-auto text-foreground md:text-justify md:text-lg lg:text-xl [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-6 [&_strong]:font-bold [&_strong]:text-primary"
+                className="prose prose-p:my-0 prose-p:text-justify prose-strong:font-bold prose-strong:text-primary max-w-none text-base leading-[1.8] hyphens-auto text-foreground md:text-lg lg:text-xl [&_h1]:text-brand-orange [&_h2:not(#footnote-label,#user-content-footnote-label)]:text-brand-teal [&_p+p]:mt-6"
               >
                 {item.content}
               </AppMarkdown>
