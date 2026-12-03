@@ -10,9 +10,14 @@ const Footer: GlobalConfig = {
   },
   fields: [
     {
+      // Deprecated: replaced by the inline FooterDecorativeWave SVG component.
+      // Hidden in admin but kept in schema for compatibility with existing MongoDB documents.
       name: "topFooterDecorativeGraphic",
       type: "upload",
       relationTo: "media",
+      admin: {
+        hidden: true,
+      },
     },
     {
       name: "contact",
