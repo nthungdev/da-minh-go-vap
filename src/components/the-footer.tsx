@@ -1,11 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getLocale } from "next-intl/server";
 import Markdown from "react-markdown";
+import { FooterDecorativeWave } from "@/components/footer-decorative-wave";
 import type { Locale } from "@/i18n/config";
 import { getFooter } from "@/payload/utils/queries";
-import { transformUrl } from "@/utils/cloudflare";
 
 const footerLinkClassName =
   "inline-block rounded-sm py-1.5 text-primary-foreground underline-offset-4 transition-colors duration-150 hover:text-primary-foreground/90 hover:underline focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:text-primary-foreground/75 motion-reduce:transition-none";
@@ -33,23 +32,9 @@ export default async function TheFooter() {
     4,
   );
 
-  const graphic = footer.topFooterDecorativeGraphic;
-
   return (
     <footer>
-      {graphic && typeof graphic !== "string" && graphic.url && (
-        <Image
-          unoptimized
-          src={transformUrl(graphic.url, { width: "1200", quality: "80" })}
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none -mb-px w-full select-none"
-          height={229}
-          width={991}
-          sizes="100vw"
-          loading="lazy"
-        />
-      )}
+      <FooterDecorativeWave />
 
       <div className="bg-primary text-sm text-primary-foreground md:text-base">
         <div className="mx-auto flex max-w-7xl flex-col gap-gutter px-4 py-section-sm [overflow-wrap:anywhere] sm:px-6 md:flex-row md:justify-between lg:px-8">
