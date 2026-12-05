@@ -88,18 +88,37 @@ Fonts are bundled locally with `next/font/local` in [src/app/(app)/[locale]/layo
 - `font-serif` and `font-lora`: Lora variable font (`--next-font-lora`), editorial titles, search results, and quotes.
 - `font-noto-serif`: Noto Serif variable font (`--next-font-noto-serif`), long-form Vietnamese news articles.
 
-| Token       | Font size           | Line height         | Typical role                       |
-| ----------- | ------------------- | ------------------- | ---------------------------------- |
-| `text-xxs`  | `0.625rem` (`10px`) | `1rem` (`16px`)     | Micro badges                       |
-| `text-xs`   | `0.75rem` (`12px`)  | `1.125rem` (`18px`) | Timestamps, labels                 |
-| `text-sm`   | `0.875rem` (`14px`) | `1.25rem` (`20px`)  | Secondary copy, buttons, footnotes |
-| `text-base` | `1rem` (`16px`)     | `1.5rem` (`24px`)   | Default body copy                  |
-| `text-lg`   | `1.125rem` (`18px`) | `1.75rem` (`28px`)  | Lead paragraphs, article body      |
-| `text-xl`   | `1.25rem` (`20px`)  | `1.75rem` (`28px`)  | Card headings, `h3`                |
-| `text-2xl`  | `1.5rem` (`24px`)   | `2rem` (`32px`)     | Section headings, `h2`             |
-| `text-3xl`  | `1.875rem` (`30px`) | `2.25rem` (`36px`)  | Page headings, `h1`                |
-| `text-4xl`  | `2.25rem` (`36px`)  | `2.5rem` (`40px`)   | Hero titles                        |
-| `text-5xl`  | `3rem` (`48px`)     | `1.15`              | Display banners                    |
+| Token       | Font size           | Line height         | Typical role                             |
+| ----------- | ------------------- | ------------------- | ---------------------------------------- |
+| `text-xxs`  | `0.625rem` (`10px`) | `1rem` (`16px`)     | Micro badges                             |
+| `text-xs`   | `0.75rem` (`12px`)  | `1.125rem` (`18px`) | Timestamps, labels                       |
+| `text-sm`   | `0.875rem` (`14px`) | `1.25rem` (`20px`)  | Secondary copy, buttons, footnotes       |
+| `text-base` | `1rem` (`16px`)     | `1.5rem` (`24px`)   | Body copy below `lg`                     |
+| `text-lg`   | `1.125rem` (`18px`) | `1.75rem` (`28px`)  | Lead paragraphs, article body            |
+| `text-xl`   | `1.25rem` (`20px`)  | `1.75rem` (`28px`)  | Card headings, `h3`, body copy from `lg` |
+| `text-2xl`  | `1.5rem` (`24px`)   | `2rem` (`32px`)     | Section headings, `h2`                   |
+| `text-3xl`  | `1.875rem` (`30px`) | `2.25rem` (`36px`)  | Page headings, `h1`                      |
+| `text-4xl`  | `2.25rem` (`36px`)  | `2.5rem` (`40px`)   | Hero titles                              |
+| `text-5xl`  | `3rem` (`48px`)     | `1.15`              | Display banners                          |
+
+### Responsive body size
+
+`body` in [globals.css](<../src/app/(app)/globals.css>) applies `text-base lg:text-xl`. Body text is `16px` below the `lg` breakpoint (`1024px`) and `20px` from `lg` up. Elements without their own size class inherit this size. Post templates that size text in `em` (for example `text-[1em]` or `text-[0.95em]`) scale from it too.
+
+The size is set on `body`, not `html`. The root font size stays `16px`, so rem-based spacing, radii, and container widths do not change at `lg`.
+
+`text-xl` now equals the desktop body size. On desktop, a `text-xl` heading has the same size as the body copy around it.
+
+## Container widths
+
+Container tokens live in the `@theme` block of [globals.css](<../src/app/(app)/globals.css>) and back the `max-w-*` utilities.
+
+| Token             | Utility     | Value              | Usage                                                                                          |
+| ----------------- | ----------- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `--container-8xl` | `max-w-8xl` | `88rem` (`1408px`) | Site-wide content cap for the navbar, footer, page shell, loading skeleton, and post templates |
+| `--container-9xl` | `max-w-9xl` | `96rem` (`1536px`) | Defined but unused                                                                             |
+
+The page shell is [app-page-content.tsx](../src/components/app-page/app-page-content.tsx) and the loading skeleton is [loading.tsx](<../src/app/(app)/[locale]/loading.tsx>). Use `max-w-8xl` for new full-width page content so it lines up with the navbar and footer.
 
 ## Spacing rhythm
 
