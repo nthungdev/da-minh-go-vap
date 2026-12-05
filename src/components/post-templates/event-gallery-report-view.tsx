@@ -227,7 +227,7 @@ export default function EventGalleryReportView({
   );
 
   return (
-    <article className="mx-auto max-w-7xl">
+    <article className="mx-auto max-w-8xl">
       <header className="mb-8 text-center">
         <Heading
           className={cn(

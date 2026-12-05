@@ -35,7 +35,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
   const { timeline, virtues, prayer } = mainContent;
 
   return (
-    <article className="mx-auto max-w-7xl rounded-2xl border border-border bg-surface p-card-sm text-base text-foreground shadow-md md:p-8 md:text-lg lg:text-xl">
+    <article className="mx-auto max-w-8xl rounded-2xl border border-border bg-surface p-card-sm text-base text-foreground shadow-md md:p-8 md:text-lg lg:text-xl">
       <header className="mb-8 flex flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
         {portraitMedia?.url && (
           <Image

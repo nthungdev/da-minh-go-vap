@@ -37,7 +37,7 @@ export default async function TheFooter() {
       <FooterDecorativeWave />
 
       <div className="bg-primary text-sm text-primary-foreground md:text-base">
-        <div className="mx-auto flex max-w-7xl flex-col gap-gutter px-4 py-section-sm [overflow-wrap:anywhere] sm:px-6 md:flex-row md:justify-between lg:px-8">
+        <div className="mx-auto flex max-w-8xl flex-col gap-gutter px-4 py-section-sm [overflow-wrap:anywhere] sm:px-6 md:flex-row md:justify-between lg:px-8">
           <Contact
             name={footer.contact.name}
             phone={footer.contact.phone}
