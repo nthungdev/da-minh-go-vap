@@ -502,8 +502,9 @@
     @apply font-sans;
   }
 
+  /* Base body text: 16px on mobile, 20px from the lg breakpoint (desktop). */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-base text-foreground lg:text-xl;
   }
 }
 
