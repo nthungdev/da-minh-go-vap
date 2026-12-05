@@ -13,7 +13,7 @@ export default function CatechismQASeriesView({ block, isTitleHidden }: Props) {
   const { title, introduction, items, credits } = block;
 
   return (
-    <article className="mx-auto max-w-7xl rounded-xl border border-border bg-surface p-card-sm shadow-md md:p-card">
+    <article className="mx-auto max-w-8xl rounded-xl border border-border bg-surface p-card-sm shadow-md md:p-card">
       <Heading
         className={cn(
           "mb-2 font-bold break-words text-brand-orange uppercase",

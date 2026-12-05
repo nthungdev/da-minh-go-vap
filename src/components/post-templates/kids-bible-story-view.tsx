@@ -31,7 +31,7 @@ export default function KidsBibleStoryView({ block, isTitleHidden }: Props) {
   const hasCredits = presenters.length > 0 || Boolean(credits?.productionUnit);
 
   return (
-    <article className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl border border-border bg-surface p-card-sm text-foreground shadow-lg sm:p-card">
+    <article className="relative mx-auto max-w-8xl overflow-hidden rounded-2xl border border-border bg-surface p-card-sm text-foreground shadow-lg sm:p-card">
       {episodeLabel && (
         <p className="inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-pill border border-info-border/30 bg-info-subtle px-3.5 py-2 text-lg font-bold text-info md:text-2xl">
           <span
