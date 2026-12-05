@@ -14,7 +14,7 @@ export default function ParableLifeLessonView({ block }: Props) {
   const sourceUrl = toSafeHttpUrl(source?.url);
 
   return (
-    <article className="mx-auto w-full max-w-[1052px] text-foreground-muted md:py-6">
+    <article className="mx-auto w-full max-w-7xl text-foreground-muted md:py-6">
       <div className="relative overflow-hidden rounded-3xl border border-border bg-surface p-card-sm shadow-sm md:rounded-4xl md:p-10 md:shadow-md">
         <div
           aria-hidden="true"
