@@ -6,9 +6,10 @@ import { FooterDecorativeWave } from "@/components/footer-decorative-wave";
 import { SITE_FOOTER_ID } from "@/definitions/layout";
 import type { Locale } from "@/i18n/config";
 import { getFooter } from "@/payload/utils/queries";
+import { cn } from "@/utils/common";
 
 const footerLinkClassName =
-  "inline-block rounded-sm py-1.5 text-primary-foreground underline-offset-4 transition-colors duration-150 hover:text-primary-foreground/90 hover:underline focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:text-primary-foreground/75 motion-reduce:transition-none";
+  "rounded-sm text-primary-foreground underline-offset-4 transition-colors duration-150 hover:text-primary-foreground/90 hover:underline focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:text-primary-foreground/75 motion-reduce:transition-none";
 
 export default async function TheFooter() {
   const locale = (await getLocale()) as Locale;
@@ -65,10 +66,13 @@ export default async function TheFooter() {
                   .map((link) => link.id || link.url)
                   .join("|");
                 return (
-                  <div key={chunkKey} className="flex flex-col gap-0.5">
+                  <div key={chunkKey} className="flex flex-col gap-1">
                     {chunk.map((link) => (
                       <div key={link.id || `${link.name}-${link.url}`}>
-                        <Link href={link.url} className={footerLinkClassName}>
+                        <Link
+                          href={link.url}
+                          className={cn(footerLinkClassName, "inline-block")}
+                        >
                           {link.name}
                         </Link>
                       </div>
@@ -100,8 +104,8 @@ function Contact({
   const t = useTranslations("contact");
 
   return (
-    <div className="space-y-1.5">
-      <p className="mb-2 text-base font-bold md:text-lg">{name}</p>
+    <div className="space-y-1">
+      <p className="mb-1.5 text-base font-bold md:text-lg">{name}</p>
       <Markdown
         components={{
           a: ({ node: _node, ...props }) => (
