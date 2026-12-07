@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getLocale } from "next-intl/server";
 import Markdown from "react-markdown";
 import { FooterDecorativeWave } from "@/components/footer-decorative-wave";
+import { SITE_FOOTER_ID } from "@/definitions/layout";
 import type { Locale } from "@/i18n/config";
 import { getFooter } from "@/payload/utils/queries";
 
@@ -33,7 +34,7 @@ export default async function TheFooter() {
   );
 
   return (
-    <footer className="@container">
+    <footer id={SITE_FOOTER_ID} className="@container">
       <FooterDecorativeWave />
 
       {/*
