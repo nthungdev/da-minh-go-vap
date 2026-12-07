@@ -33,11 +33,22 @@ export default async function TheFooter() {
   );
 
   return (
-    <footer>
+    <footer className="@container">
       <FooterDecorativeWave />
 
-      <div className="bg-primary text-sm text-primary-foreground md:text-base">
-        <div className="mx-auto flex max-w-8xl flex-col gap-gutter px-4 py-section-sm [overflow-wrap:anywhere] sm:px-6 md:flex-row md:justify-between lg:px-8">
+      {/*
+       * From `sm` up, the content is pulled up into the solid lower-left band of the wave,
+       * the bottom ~32% of its 1440x278 viewBox. `--wave-overlap` sets both the negative margin
+       * and the gradient stop, so the overlapping strip stays transparent and the primary fill
+       * starts at the wave's bottom edge. The stop sits 2px early, inside the solid base, to hide
+       * the antialiased seam. `cqw` tracks the footer width, which the SVG also scales with.
+       *
+       * Only the contact block enters the wave. The links would land on the lower-right ribbons,
+       * so below `lg` they stack under the contact block, and from `lg` they sit beside it,
+       * bottom-aligned and kept out of the overlap strip by `mt-(--wave-overlap)`.
+       */}
+      <div className="mt-[calc(-1*var(--wave-overlap))] bg-[linear-gradient(to_bottom,transparent_calc(var(--wave-overlap)-2px),var(--color-primary)_calc(var(--wave-overlap)-2px))] text-sm text-primary-foreground [--wave-overlap:0px] sm:[--wave-overlap:6.2cqw] md:text-base">
+        <div className="mx-auto flex max-w-8xl flex-col gap-gutter px-4 py-section-sm [overflow-wrap:anywhere] sm:px-6 sm:pt-0 lg:flex-row lg:gap-x-section lg:px-8">
           <Contact
             name={footer.contact.name}
             phone={footer.contact.phone}
@@ -47,7 +58,7 @@ export default async function TheFooter() {
           />
 
           {chunkedExternalLinks.length > 0 && (
-            <div className="flex flex-col gap-stack sm:flex-row sm:gap-gutter">
+            <div className="flex flex-col gap-stack sm:flex-row sm:gap-gutter lg:mt-(--wave-overlap) lg:self-end">
               {chunkedExternalLinks.map((chunk) => {
                 const chunkKey = chunk
                   .map((link) => link.id || link.url)
