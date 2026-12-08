@@ -103,7 +103,7 @@ For how locales map to URLs and how public pages are cached, see [docs/locale-ro
 
 Create a [.env.test](.env.test) file using the [.env.example](.env.example) file as a template.
 
-The Docker images build with `NODE_ENV=production`, so `.env.test` (test image) and `.env.production` (`docker/production`) must set `REVALIDATION_SECRET`. Without it the build fails environment validation.
+The Docker images build with `NODE_ENV=production`, so `.env.test` (test image) and `.env.production` (`docker/production`) must set `REVALIDATION_SECRET`, and any `NEXT_PUBLIC_BASE_URL` value must use `https://` unless it points to a loopback host (`localhost`, `127.0.0.1`, or `[::1]`). Otherwise the build fails environment validation (and at runtime `revalidatePath` refuses to send `REVALIDATION_SECRET` over plain HTTP to non-loopback hosts).
 
 Run
 

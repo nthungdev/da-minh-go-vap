@@ -74,6 +74,16 @@ Run migrations manually against the target database before starting the new vers
 pnpm migrate
 ```
 
+`payload.config.ts` sets MongoDB `socketTimeoutMS` to `30000` (30s) by default and
+`serverSelectionTimeoutMS` to `10000` (10s) for every process that loads it, including
+`pnpm migrate` and `payload run` scripts. `socketTimeoutMS` limits each wait for a server reply,
+not the total duration of the migration. For migrations with single queries that take longer than
+30s, raise it with `MONGO_SOCKET_TIMEOUT_MS`:
+
+```bash
+MONGO_SOCKET_TIMEOUT_MS=120000 pnpm migrate
+```
+
 ---
 
 ## 4. References
