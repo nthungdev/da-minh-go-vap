@@ -37,6 +37,19 @@ if (!process.env.PAYLOAD_ADMIN_PASSWORD) {
   throw new Error("PAYLOAD_ADMIN_PASSWORD environment variable is required");
 }
 
+const DEFAULT_MONGO_SOCKET_TIMEOUT_MS = 30_000;
+
+/**
+ * Reads MONGO_SOCKET_TIMEOUT_MS so long-running `payload run` scripts can raise
+ * the socket timeout. Falls back to the default when unset or not a positive number.
+ */
+function resolveMongoSocketTimeoutMs(): number {
+  const parsed = Number(process.env.MONGO_SOCKET_TIMEOUT_MS);
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : DEFAULT_MONGO_SOCKET_TIMEOUT_MS;
+}
+
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
@@ -81,7 +94,7 @@ export default buildConfig({
       // Fail fast instead of hanging. Without these, a query on a dead socket
       // never settles, and a stuck ISR background re-render keeps serving the
       // stale page forever because Next never retries it.
-      socketTimeoutMS: 30_000,
+      socketTimeoutMS: resolveMongoSocketTimeoutMs(),
       serverSelectionTimeoutMS: 10_000,
     },
   }),

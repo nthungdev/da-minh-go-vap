@@ -23,6 +23,7 @@ declare global {
       DATABASE_PORT?: string;
       DATABASE_NAME?: string;
       DATABASE_URI?: string;
+      MONGO_SOCKET_TIMEOUT_MS?: string;
     }
   }
 }
