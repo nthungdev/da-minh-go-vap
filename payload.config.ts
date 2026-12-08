@@ -78,6 +78,11 @@ export default buildConfig({
     connectOptions: {
       maxPoolSize: 10,
       minPoolSize: 1,
+      // Fail fast instead of hanging. Without these, a query on a dead socket
+      // never settles, and a stuck ISR background re-render keeps serving the
+      // stale page forever because Next never retries it.
+      socketTimeoutMS: 30_000,
+      serverSelectionTimeoutMS: 10_000,
     },
   }),
   sharp,
