@@ -42,6 +42,15 @@ function requiredWhenAnalyticsEnabled(
     : null;
 }
 
+function requiredInProduction(
+  val: string | undefined,
+  env: NodeJS.ProcessEnv,
+): string | null {
+  return env.NODE_ENV === "production" && !val
+    ? "Required when NODE_ENV is production"
+    : null;
+}
+
 function requiredWhenBasicAuthEnabled(
   val: string | undefined,
   env: NodeJS.ProcessEnv,
@@ -99,6 +108,14 @@ const REQUIRED_SERVER_VARS: EnvRule[] = [
 ];
 
 const CONDITIONAL_VARS: EnvRule[] = [
+  {
+    // Without it, Payload saves skip /api/revalidate and pages stay stale until
+    // their ISR window expires. Local dev can run without it.
+    name: "REVALIDATION_SECRET",
+    description:
+      "Shared secret for the x-revalidation-secret header on /api/revalidate (required when NODE_ENV is production)",
+    validate: requiredInProduction,
+  },
   {
     name: "AUTH_USER",
     description:

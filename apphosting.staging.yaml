@@ -16,6 +16,8 @@ env:
     secret: staging-database-uri
   - variable: PAYLOAD_SECRET
     secret: staging-payload-secret
+  - variable: REVALIDATION_SECRET
+    secret: staging-revalidation-secret
   - variable: PAYLOAD_ADMIN_PASSWORD
     secret: staging-payload-admin-password
   - variable: AUTH_PASSWORD

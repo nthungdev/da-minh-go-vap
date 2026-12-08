@@ -28,7 +28,7 @@ The rewrite lives in `next.config` rather than in the middleware for a specific 
 - Every route under `[locale]` exports `revalidate = 60`. The homepage is prerendered at build time for `en` and `vi`. Other pages, posts and tag pages render on their first request and are then served from Next's ISR cache.
 - A warm response carries `x-nextjs-cache: HIT` and does not query MongoDB. `MISS` means a first render. `STALE` means a cached page was served while it re-renders in the background.
 - Responses stay `cache-control: private`. A CDN must not cache them, because one URL maps to two locales. Shared CDN caching would need the locale in the URL.
-- Publishing calls `/api/revalidate`. That route revalidates the path under every segment (`/vi/...`, `/en/...`, `/vi-auth/...`, `/en-auth/...`) along with the cache tags. Tags also invalidate cached pages that used the tagged queries, such as the navbar menu.
+- Publishing calls `/api/revalidate`. That route revalidates the path under every segment (`/vi/...`, `/en/...`, `/vi-auth/...`, `/en-auth/...`) along with the cache tags. Tags also invalidate cached pages that used the tagged queries, such as the navbar menu. The call needs `REVALIDATION_SECRET` on the server; without it, saves log a warning, skip revalidation, and pages stay stale until their ISR window expires.
 - `/posts` (the filter page) reads `searchParams`, so it renders on every request.
 
 ## Pages that require basic auth
