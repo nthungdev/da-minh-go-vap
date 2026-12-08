@@ -98,15 +98,18 @@ const mapBlockToProps: BlockToPropsMap = {
     const postCount =
       block.postCount === "4" ? 4 : block.postCount === "5" ? 5 : undefined;
     let initialPosts: AppPost[] | undefined;
+    let initialPostsUpdatedAt: number | undefined;
     try {
       const locale = (await getLocale()) as Locale;
       initialPosts = await fetchAllPosts({ limit: postCount ?? 4, locale });
+      initialPostsUpdatedAt = Date.now();
     } catch (error) {
       console.error("Failed to preload latest posts on server:", error);
     }
     return {
       postCount,
       initialPosts,
+      initialPostsUpdatedAt,
     };
   },
   linksBlock: (block) => ({
