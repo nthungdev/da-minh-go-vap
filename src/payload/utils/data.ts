@@ -9,6 +9,8 @@ const DEFAULT_CACHE_TAGS = [
   "searchTags",
 ] as const;
 
+// Keep in sync with LOOPBACK_HOSTS in src/utils/env.ts, which rejects a plain-http
+// NEXT_PUBLIC_BASE_URL in production at build time.
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 /**

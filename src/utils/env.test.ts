@@ -132,3 +132,42 @@ test("REVALIDATION_SECRET error explains the production requirement", () => {
     },
   ]);
 });
+
+test("NEXT_PUBLIC_BASE_URL must use https in production unless it is loopback", () => {
+  const production = {
+    ...VALID_ENV,
+    NODE_ENV: "production",
+    REVALIDATION_SECRET: "revalidation-secret",
+  } as NodeJS.ProcessEnv;
+  for (const baseUrl of [
+    "http://dongdaminhgovap.org",
+    "http://127.0.0.1.evil.com",
+    "http://localhost@evil.com",
+  ]) {
+    assert.deepEqual(
+      failingNames({ ...production, NEXT_PUBLIC_BASE_URL: baseUrl }),
+      ["NEXT_PUBLIC_BASE_URL"],
+      baseUrl,
+    );
+  }
+  for (const baseUrl of [
+    "https://dongdaminhgovap.org",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://[::1]:3000",
+  ]) {
+    assert.deepEqual(
+      failingNames({ ...production, NEXT_PUBLIC_BASE_URL: baseUrl }),
+      [],
+      baseUrl,
+    );
+  }
+  assert.deepEqual(
+    failingNames({
+      ...VALID_ENV,
+      NODE_ENV: "development",
+      NEXT_PUBLIC_BASE_URL: "http://dev.example.test",
+    }),
+    [],
+  );
+});
