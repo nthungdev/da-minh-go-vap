@@ -9,6 +9,23 @@ const DEFAULT_CACHE_TAGS = [
   "searchTags",
 ] as const;
 
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * Whether sending the revalidation secret to `baseUrl` would expose it in
+ * plaintext: plain `http://` to a non-loopback host in production.
+ */
+function isInsecureRevalidationTarget(baseUrl: string): boolean {
+  if (process.env.NODE_ENV !== "production") return false;
+  try {
+    const { protocol, hostname } = new URL(baseUrl);
+    return protocol === "http:" && !LOOPBACK_HOSTS.has(hostname);
+  } catch {
+    // An unparseable URL fails in fetch below and is logged there.
+    return false;
+  }
+}
+
 export function isDataValid<T extends object>(
   data: string | T | null | undefined,
 ) {
@@ -53,6 +70,15 @@ export async function revalidatePath(
     console.error(
       "REVALIDATION_SECRET is not configured; skipping revalidation for path:",
       path,
+    );
+    return;
+  }
+  if (isInsecureRevalidationTarget(baseUrl)) {
+    console.error(
+      "Refusing to send REVALIDATION_SECRET over plain HTTP; skipping revalidation for path:",
+      path,
+      "base URL:",
+      baseUrl,
     );
     return;
   }
