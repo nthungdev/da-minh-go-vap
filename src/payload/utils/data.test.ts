@@ -36,18 +36,26 @@ test("skips revalidation when REVALIDATION_SECRET is missing", async (t) => {
   assert.deepEqual(urls, []);
 });
 
-test("refuses plain HTTP to a public host in production", async (t) => {
-  withEnv(t, {
-    NODE_ENV: "production",
-    REVALIDATION_SECRET: "secret",
-    NEXT_PUBLIC_BASE_URL: "http://dongdaminhgovap.org",
+// Lookalike hosts and userinfo tricks must not pass the loopback check.
+for (const baseUrl of [
+  "http://dongdaminhgovap.org",
+  "http://127.0.0.1.evil.com",
+  "http://localhost@evil.com",
+  "http://evil.com#@localhost",
+]) {
+  test(`refuses plain HTTP to ${baseUrl} in production`, async (t) => {
+    withEnv(t, {
+      NODE_ENV: "production",
+      REVALIDATION_SECRET: "secret",
+      NEXT_PUBLIC_BASE_URL: baseUrl,
+    });
+    const errors = t.mock.method(console, "error", () => {});
+    const urls = mockFetch(t);
+    await revalidatePath("/");
+    assert.deepEqual(urls, []);
+    assert.match(String(errors.mock.calls[0]?.arguments[0]), /plain HTTP/);
   });
-  const errors = t.mock.method(console, "error", () => {});
-  const urls = mockFetch(t);
-  await revalidatePath("/");
-  assert.deepEqual(urls, []);
-  assert.match(String(errors.mock.calls[0]?.arguments[0]), /plain HTTP/);
-});
+}
 
 for (const baseUrl of [
   "https://dongdaminhgovap.org",
