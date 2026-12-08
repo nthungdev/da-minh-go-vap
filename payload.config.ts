@@ -37,6 +37,23 @@ if (!process.env.PAYLOAD_ADMIN_PASSWORD) {
   throw new Error("PAYLOAD_ADMIN_PASSWORD environment variable is required");
 }
 
+const DEFAULT_MONGO_SOCKET_TIMEOUT_MS = 30_000;
+
+/**
+ * Reads MONGO_SOCKET_TIMEOUT_MS, which applies to every process that loads this
+ * config: the Next.js server, the admin panel and `payload run` scripts. The
+ * timeout limits how long one socket waits for a server reply, not the total
+ * duration of an operation. Raise it for any environment that runs single
+ * queries slower than 30s. Falls back to the default when unset or not a
+ * positive number.
+ */
+function resolveMongoSocketTimeoutMs(): number {
+  const parsed = Number(process.env.MONGO_SOCKET_TIMEOUT_MS);
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : DEFAULT_MONGO_SOCKET_TIMEOUT_MS;
+}
+
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 
@@ -78,6 +95,11 @@ export default buildConfig({
     connectOptions: {
       maxPoolSize: 10,
       minPoolSize: 1,
+      // Fail fast instead of hanging. Without these, a query on a dead socket
+      // never settles, and a stuck ISR background re-render keeps serving the
+      // stale page forever because Next never retries it.
+      socketTimeoutMS: resolveMongoSocketTimeoutMs(),
+      serverSelectionTimeoutMS: 10_000,
     },
   }),
   sharp,

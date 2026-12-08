@@ -24,6 +24,8 @@ env:
     secret: production-database-uri
   - variable: PAYLOAD_SECRET
     secret: production-payload-secret
+  - variable: REVALIDATION_SECRET
+    secret: production-revalidation-secret
   - variable: PAYLOAD_ADMIN_PASSWORD
     secret: production-payload-admin-password
   - variable: AUTH_PASSWORD

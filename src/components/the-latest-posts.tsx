@@ -21,12 +21,19 @@ interface TheLatestPostsProps {
   postCount?: 4 | 5;
   className?: string;
   initialPosts?: AppPost[];
+  /**
+   * Server render time of `initialPosts` in epoch milliseconds. An ISR page can
+   * serve hours-old HTML, so React Query needs the real age of the data to
+   * refetch it on mount once it is older than `staleTime`.
+   */
+  initialPostsUpdatedAt?: number;
 }
 
 export default function TheLatestPosts({
   postCount = 4,
   className,
   initialPosts,
+  initialPostsUpdatedAt,
 }: TheLatestPostsProps) {
   const locale = useLocale();
   const t = useTranslations("posts");
@@ -43,6 +50,7 @@ export default function TheLatestPosts({
     queryFn: () => fetchAllPosts({ limit: postCount, locale }),
     placeholderData: keepPreviousData,
     initialData: initialPosts,
+    initialDataUpdatedAt: initialPosts ? initialPostsUpdatedAt : undefined,
     staleTime: initialPosts ? 60_000 : undefined,
   });
 

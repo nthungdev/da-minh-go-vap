@@ -101,3 +101,73 @@ test("Basic auth credentials are required only when BASIC_AUTH_ENABLED is true",
     [],
   );
 });
+
+test("REVALIDATION_SECRET is required only when NODE_ENV is production", () => {
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "production" }), [
+    "REVALIDATION_SECRET",
+  ]);
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "development" }), []);
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "test" }), []);
+  assert.deepEqual(
+    failingNames({
+      ...VALID_ENV,
+      NODE_ENV: "production",
+      REVALIDATION_SECRET: "revalidation-secret",
+    }),
+    [],
+  );
+});
+
+test("REVALIDATION_SECRET error explains the production requirement", () => {
+  const { errors } = validateEnvironment({
+    ...VALID_ENV,
+    NODE_ENV: "production",
+  });
+  assert.deepEqual(errors, [
+    {
+      name: "REVALIDATION_SECRET",
+      error: "Required when NODE_ENV is production",
+      description:
+        "Shared secret for the x-revalidation-secret header on /api/revalidate (required when NODE_ENV is production)",
+    },
+  ]);
+});
+
+test("NEXT_PUBLIC_BASE_URL must use https in production unless it is loopback", () => {
+  const production = {
+    ...VALID_ENV,
+    NODE_ENV: "production",
+    REVALIDATION_SECRET: "revalidation-secret",
+  } as NodeJS.ProcessEnv;
+  for (const baseUrl of [
+    "http://dongdaminhgovap.org",
+    "http://127.0.0.1.evil.com",
+    "http://localhost@evil.com",
+  ]) {
+    assert.deepEqual(
+      failingNames({ ...production, NEXT_PUBLIC_BASE_URL: baseUrl }),
+      ["NEXT_PUBLIC_BASE_URL"],
+      baseUrl,
+    );
+  }
+  for (const baseUrl of [
+    "https://dongdaminhgovap.org",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://[::1]:3000",
+  ]) {
+    assert.deepEqual(
+      failingNames({ ...production, NEXT_PUBLIC_BASE_URL: baseUrl }),
+      [],
+      baseUrl,
+    );
+  }
+  assert.deepEqual(
+    failingNames({
+      ...VALID_ENV,
+      NODE_ENV: "development",
+      NEXT_PUBLIC_BASE_URL: "http://dev.example.test",
+    }),
+    [],
+  );
+});

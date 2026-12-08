@@ -26,6 +26,27 @@ function validateHttpUrl(val: string | undefined): string | null {
   return "Must be an absolute http(s) URL";
 }
 
+// Keep in sync with LOOPBACK_HOSTS in src/payload/utils/data.ts.
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * Validates the public origin. In production it must use https unless it points
+ * at a loopback host, because revalidatePath() refuses to send
+ * REVALIDATION_SECRET over plain http and would otherwise skip every
+ * revalidation at runtime.
+ */
+function validateBaseUrl(
+  val: string | undefined,
+  env: NodeJS.ProcessEnv,
+): string | null {
+  const urlError = validateHttpUrl(val);
+  if (urlError || !val || env.NODE_ENV !== "production") return urlError;
+  const { protocol, hostname } = new URL(val);
+  return protocol === "http:" && !LOOPBACK_HOSTS.has(hostname)
+    ? "Must use https in production (plain http is allowed only for loopback hosts)"
+    : null;
+}
+
 function requiredWhenS3BucketSet(
   val: string | undefined,
   env: NodeJS.ProcessEnv,
@@ -39,6 +60,15 @@ function requiredWhenAnalyticsEnabled(
 ): string | null {
   return env.NEXT_PUBLIC_FIREBASE_ANALYTICS_ENABLED === "true" && !val
     ? "Required when NEXT_PUBLIC_FIREBASE_ANALYTICS_ENABLED is true"
+    : null;
+}
+
+function requiredInProduction(
+  val: string | undefined,
+  env: NodeJS.ProcessEnv,
+): string | null {
+  return env.NODE_ENV === "production" && !val
+    ? "Required when NODE_ENV is production"
     : null;
 }
 
@@ -100,6 +130,14 @@ const REQUIRED_SERVER_VARS: EnvRule[] = [
 
 const CONDITIONAL_VARS: EnvRule[] = [
   {
+    // Without it, Payload saves skip /api/revalidate and pages stay stale until
+    // their ISR window expires. Local dev can run without it.
+    name: "REVALIDATION_SECRET",
+    description:
+      "Shared secret for the x-revalidation-secret header on /api/revalidate (required when NODE_ENV is production)",
+    validate: requiredInProduction,
+  },
+  {
     name: "AUTH_USER",
     description:
       "HTTP Basic Auth username for restricted pages (required when BASIC_AUTH_ENABLED is true)",
@@ -136,7 +174,7 @@ const OPTIONAL_URL_VARS: EnvRule[] = [
   {
     name: "NEXT_PUBLIC_BASE_URL",
     description: "Public site origin (e.g. https://dongdaminhgovap.org)",
-    validate: validateHttpUrl,
+    validate: validateBaseUrl,
   },
   {
     name: "NEXT_PUBLIC_MEDIA_CDN_URL",

@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { localizePathForAllLocales } from "@/i18n/routing";
 
@@ -12,11 +13,20 @@ const DEFAULT_CACHE_TAGS = [
   "searchTags",
 ];
 
+/**
+ * Compares two secrets in constant time. Hashing first gives both buffers the
+ * same length, which `timingSafeEqual` requires, and hides the secret length.
+ */
+function secretsMatch(expected: string, received: string): boolean {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(expected), digest(received));
+}
+
 export async function POST(req: Request) {
   const secret = process.env.REVALIDATION_SECRET;
   const headerSecret = req.headers.get("x-revalidation-secret");
 
-  if (!(secret && headerSecret) || headerSecret !== secret) {
+  if (!(secret && headerSecret && secretsMatch(secret, headerSecret))) {
     return Response.json({ message: "Unauthorized" }, { status: 401 });
   }
 

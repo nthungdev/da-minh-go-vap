@@ -103,6 +103,8 @@ For how locales map to URLs and how public pages are cached, see [docs/locale-ro
 
 Create a [.env.test](.env.test) file using the [.env.example](.env.example) file as a template.
 
+The Docker images build with `NODE_ENV=production`, so `.env.test` (test image) and `.env.production` (`docker/production`) must set `REVALIDATION_SECRET`. Without it the build fails environment validation.
+
 Run
 
 ```sh

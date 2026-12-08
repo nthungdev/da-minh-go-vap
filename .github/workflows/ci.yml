@@ -80,6 +80,7 @@ jobs:
       PAYLOAD_SECRET: payloadsecret
       PAYLOAD_ADMIN_EMAIL: admin@example.com
       PAYLOAD_ADMIN_PASSWORD: admin
+      REVALIDATION_SECRET: revalidationsecret
       DATABASE_URI: mongodb://admin:admin@localhost:27017/da-minh-go-vap?authSource=admin
       AUTH_USER: user
       AUTH_PASSWORD: password
