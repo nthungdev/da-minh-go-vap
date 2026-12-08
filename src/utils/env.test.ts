@@ -101,3 +101,34 @@ test("Basic auth credentials are required only when BASIC_AUTH_ENABLED is true",
     [],
   );
 });
+
+test("REVALIDATION_SECRET is required only when NODE_ENV is production", () => {
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "production" }), [
+    "REVALIDATION_SECRET",
+  ]);
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "development" }), []);
+  assert.deepEqual(failingNames({ ...VALID_ENV, NODE_ENV: "test" }), []);
+  assert.deepEqual(
+    failingNames({
+      ...VALID_ENV,
+      NODE_ENV: "production",
+      REVALIDATION_SECRET: "revalidation-secret",
+    }),
+    [],
+  );
+});
+
+test("REVALIDATION_SECRET error explains the production requirement", () => {
+  const { errors } = validateEnvironment({
+    ...VALID_ENV,
+    NODE_ENV: "production",
+  });
+  assert.deepEqual(errors, [
+    {
+      name: "REVALIDATION_SECRET",
+      error: "Required when NODE_ENV is production",
+      description:
+        "Shared secret for the x-revalidation-secret header on /api/revalidate (required when NODE_ENV is production)",
+    },
+  ]);
+});
