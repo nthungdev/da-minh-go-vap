@@ -40,8 +40,12 @@ if (!process.env.PAYLOAD_ADMIN_PASSWORD) {
 const DEFAULT_MONGO_SOCKET_TIMEOUT_MS = 30_000;
 
 /**
- * Reads MONGO_SOCKET_TIMEOUT_MS so long-running `payload run` scripts can raise
- * the socket timeout. Falls back to the default when unset or not a positive number.
+ * Reads MONGO_SOCKET_TIMEOUT_MS, which applies to every process that loads this
+ * config: the Next.js server, the admin panel and `payload run` scripts. The
+ * timeout limits how long one socket waits for a server reply, not the total
+ * duration of an operation. Raise it for any environment that runs single
+ * queries slower than 30s. Falls back to the default when unset or not a
+ * positive number.
  */
 function resolveMongoSocketTimeoutMs(): number {
   const parsed = Number(process.env.MONGO_SOCKET_TIMEOUT_MS);
