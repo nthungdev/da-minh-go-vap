@@ -7,17 +7,18 @@ Public URLs carry no locale (`/posts/abc`, never `/en/posts/abc`). The locale co
 1. `src/middleware.ts` runs first:
    - External requests to an internal prefix (`/vi/...`, `/en/...`, `/vi-auth/...`, `/en-auth/...`) get a `307` to the unprefixed URL on the same host. For a locale prefix it also sets the `locale` cookie, never the site-auth cookie. Every page therefore has exactly one public URL.
    - The prefix is percent-decoded and lowercased before the check, because Next decodes route params: `/%76i-auth/a.pdf` and `/VI-AUTH/x` are redirected too. A first segment that cannot be decoded, or that hides an internal segment behind an encoded `/`, gets a `400`.
-   - The middleware matcher excludes only whole segments (`api`, `admin`, `_next/static`, `_next/image`) and exact static files. Every path the rewrite localizes therefore passes through the middleware. `tests/locale-routing.test.ts` checks this.
+   - The middleware matcher excludes only whole segments (`api`, `admin`, `_next/static`, `_next/image`) and exact static files. Every path the rewrite localizes therefore passes through the middleware. `src/i18n/routing.test.ts` checks this.
+   - It verifies the signed `x-site-auth` cookie and sets the request header `x-site-authorized: true` when the signature and expiry are valid. Otherwise it removes that header, including one sent by the client. The rewrites match this header because they cannot check a signature. Stripping a forged cookie would not work: Next matches `has` cookies against the cookies it parsed before the middleware ran.
    - It sets `x-pathname`, `x-href` and `x-origin` and handles basic auth, as before.
    - It sets `cache-control: private, no-cache, no-store, max-age=0, must-revalidate` on public pages.
 2. Rewrites in `next.config.ts` (`buildLocaleRewrites()` in `src/i18n/routing.ts`) map `/foo` to the internal route `/{segment}/foo`:
 
-   | Cookies                           | Segment   |
-   | --------------------------------- | --------- |
-   | `locale=en`, `x-site-auth=true`   | `en-auth` |
-   | `x-site-auth=true`                | `vi-auth` |
-   | `locale=en`                       | `en`      |
-   | none, or any other `locale` value | `vi`      |
+   | Request after the middleware                         | Segment   |
+   | ---------------------------------------------------- | --------- |
+   | `locale=en` cookie, `x-site-authorized: true` header | `en-auth` |
+   | `x-site-authorized: true` header                     | `vi-auth` |
+   | `locale=en` cookie                                   | `en`      |
+   | none, or any other `locale` value                    | `vi`      |
 
 3. `src/app/(app)/[locale]/...` renders the page. `applyRouteLocale()` (`src/i18n/server.ts`) validates the segment and calls next-intl's `setRequestLocale`. `src/i18n/request.ts` then reads the locale from `requestLocale` rather than from cookies.
 
@@ -35,4 +36,8 @@ The rewrite lives in `next.config` rather than in the middleware for a specific 
 
 ## Pages that require basic auth
 
-Pages and posts with `requireHttpBasicAuth` cannot read cookies during a static render. Instead, visitors who hold the `x-site-auth` cookie are rewritten to the `*-auth` segment, which has its own cached copy. In other segments the page redirects to `/auth/basic?nextUrl=<path>`. As before, the gate trusts the `x-site-auth` cookie.
+Pages and posts with `requireHttpBasicAuth` cannot read cookies during a static render. Instead, visitors who hold a valid `x-site-auth` cookie are rewritten to the `*-auth` segment, which has its own cached copy. In other segments the page redirects to `/auth/basic?nextUrl=<path>`.
+
+The gate applies only when `BASIC_AUTH_ENABLED=true`. Otherwise flagged pages are served to everyone.
+
+After a successful login at `/auth/basic`, the middleware sets `x-site-auth` to `<expiry>.<signature>` for 30 days. The signature is an HMAC-SHA256 keyed by `PAYLOAD_SECRET` over the expiry, `AUTH_USER` and `AUTH_PASSWORD` (`src/utils/site-auth.ts`). Changing any of the three revokes every issued cookie. Rotate `AUTH_PASSWORD` to revoke site-auth cookies without logging out admins.

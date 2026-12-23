@@ -43,9 +43,9 @@ Rotate a secret: run the same `secrets:set` command.
 Then roll out the backend so the new version is picked up.
 
 - R2 credentials are account-owned Cloudflare API tokens (`app-hosting-staging-r2`, `app-hosting-production-r2`), each scoped to one bucket. The S3 access key ID is the token ID; the secret is the SHA-256 of the token value.
-- Rotating `production-payload-secret` logs out all admin sessions.
+- Rotating `production-payload-secret` logs out all admin sessions and revokes every `/auth/basic` cookie.
 - `production-revalidation-secret` and `staging-revalidation-secret` hold the `REVALIDATION_SECRET` header value for `/api/revalidate`. Use a different random value per backend, e.g. `openssl rand -hex 32 | firebase apphosting:secrets:set production-revalidation-secret --data-file=- --project da-minh-go-vap`. The build fails when the secret is missing.
-- `production-auth-password` is the shared password for `/auth/basic` private pages; rotating it locks out everyone who uses it.
+- `production-auth-password` is the shared password for `/auth/basic` private pages; rotating it locks out everyone who uses it, including visitors who already logged in.
 
 ## DNS (Cloudflare)
 

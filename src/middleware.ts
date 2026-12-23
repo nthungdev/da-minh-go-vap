@@ -6,12 +6,25 @@ import {
   matchInternalPrefix,
   PUBLIC_PAGE_CACHE_CONTROL,
   SITE_AUTH_COOKIE,
+  SITE_AUTHORIZED_HEADER,
 } from "@/i18n/routing";
+import {
+  createSiteAuthToken,
+  SITE_AUTH_MAX_AGE_SECONDS,
+  type SiteAuthSecrets,
+  verifySiteAuthToken,
+} from "@/utils/site-auth";
 import { getRequestOrigin } from "@/utils/url";
 
 const BASIC_AUTH_ENABLED = process.env.BASIC_AUTH_ENABLED === "true";
 const AUTH_USER = process.env.AUTH_USER;
 const AUTH_PASSWORD = process.env.AUTH_PASSWORD;
+
+const SITE_AUTH_SECRETS: SiteAuthSecrets = {
+  secret: process.env.PAYLOAD_SECRET,
+  user: AUTH_USER,
+  password: AUTH_PASSWORD,
+};
 
 const ENFORCE_BASIC_AUTH = false;
 
@@ -26,7 +39,7 @@ export async function middleware(request: NextRequest) {
   // `/vi/...`, `/en-auth/...` etc. are internal routes. External requests for
   // them switch the locale cookie (never the site-auth cookie) and redirect to
   // the unprefixed public URL, so each page keeps a single public URL and the
-  // auth variants stay behind the cookie check in next.config rewrites.
+  // auth variants stay behind the signature check below.
   const internalPrefix = matchInternalPrefix(pathname);
   if (internalPrefix.kind === "invalid") {
     return new NextResponse("Bad Request", { status: 400 });
@@ -57,6 +70,14 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-href", href);
   requestHeaders.set("x-origin", origin);
 
+  // Always overwrite or remove the client's value: the rewrites trust it.
+  const siteAuthToken = request.cookies.get(SITE_AUTH_COOKIE)?.value;
+  if (await verifySiteAuthToken(siteAuthToken, SITE_AUTH_SECRETS)) {
+    requestHeaders.set(SITE_AUTHORIZED_HEADER, "true");
+  } else {
+    requestHeaders.delete(SITE_AUTHORIZED_HEADER);
+  }
+
   // The locale rewrite itself happens in next.config (see buildLocaleRewrites).
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   if (isLocalizedPath(pathname)) {
@@ -66,12 +87,16 @@ export async function middleware(request: NextRequest) {
   }
 
   if (authResult === "grant") {
-    response.cookies.set(SITE_AUTH_COOKIE, "true", {
-      httpOnly: true,
-      secure: true,
-      sameSite: "strict",
-      path: "/",
-    });
+    const token = await createSiteAuthToken(SITE_AUTH_SECRETS);
+    if (token) {
+      response.cookies.set(SITE_AUTH_COOKIE, token, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "strict",
+        path: "/",
+        maxAge: SITE_AUTH_MAX_AGE_SECONDS,
+      });
+    }
   }
 
   response.headers.set("x-pathname", pathname);

@@ -11,7 +11,11 @@ import {
 } from "./routing.ts";
 
 /** Simulates Next's first-match rewrite resolution for one request. */
-function rewrite(pathname: string, cookies: Record<string, string> = {}) {
+function rewrite(
+  pathname: string,
+  cookies: Record<string, string> = {},
+  headers: Record<string, string> = {},
+) {
   for (const rule of buildLocaleRewrites()) {
     const sourcePattern =
       rule.source === "/"
@@ -19,31 +23,33 @@ function rewrite(pathname: string, cookies: Record<string, string> = {}) {
         : new RegExp(`^/(${rule.source.slice("/:path(".length, -1)})$`);
     const match = sourcePattern.exec(pathname);
     if (!match) continue;
-    const cookieMatches = (rule.has ?? []).every(
-      (condition) =>
-        condition.type === "cookie" &&
-        cookies[condition.key] === condition.value,
-    );
-    if (!cookieMatches) continue;
+    const conditionsMatch = (rule.has ?? []).every((condition) => {
+      if (!condition.key) return false;
+      const values = condition.type === "cookie" ? cookies : headers;
+      return values[condition.key] === condition.value;
+    });
+    if (!conditionsMatch) continue;
     return rule.destination.replace(":path", match[1] ?? "");
   }
   return null;
 }
 
-test("config rewrites pick the locale from the cookie, default Vietnamese", () => {
+test("config rewrites pick the segment from cookie and header, default Vietnamese", () => {
   assert.equal(rewrite("/"), "/vi");
   assert.equal(rewrite("/posts/a-b"), "/vi/posts/a-b");
   assert.equal(rewrite("/posts/a-b", { locale: "en" }), "/en/posts/a-b");
   assert.equal(rewrite("/", { locale: "en" }), "/en");
   assert.equal(rewrite("/lienhe", { locale: "fr" }), "/vi/lienhe");
+  const authorized = { "x-site-authorized": "true" };
+  assert.equal(rewrite("/bantin", {}, authorized), "/vi-auth/bantin");
   assert.equal(
-    rewrite("/bantin", { "x-site-auth": "true" }),
-    "/vi-auth/bantin",
-  );
-  assert.equal(
-    rewrite("/bantin", { "x-site-auth": "true", locale: "en" }),
+    rewrite("/bantin", { locale: "en" }, authorized),
     "/en-auth/bantin",
   );
+});
+
+test("the site-auth cookie alone never selects the auth segment", () => {
+  assert.equal(rewrite("/bantin", { "x-site-auth": "true" }), "/vi/bantin");
 });
 
 test("config rewrites skip internal, API and file paths", () => {
@@ -204,7 +210,8 @@ function middlewareMatcher(): RegExp {
 }
 
 // M2: a path rewritten without passing the middleware would miss the
-// `private` cache-control and could be shared by a CDN across locales.
+// `private` cache-control and could be shared by a CDN across locales. It would
+// also keep a site-authorized header sent by the client.
 test("middleware runs on every path the locale rewrite localizes", () => {
   const matcher = middlewareMatcher();
   for (const path of [

@@ -8,11 +8,23 @@ import { defaultLocale, type Locale, locales } from "./config.ts";
  */
 export const LOCALE_COOKIE = "locale";
 
-/** Set by the middleware once a visitor passes `/auth/basic`. */
+/**
+ * Signed token set by the middleware once a visitor passes `/auth/basic` (see
+ * `src/utils/site-auth.ts`).
+ */
 export const SITE_AUTH_COOKIE = "x-site-auth";
 
 /**
- * Visitors with the site-auth cookie are rewritten to `/{locale}-auth/...`, a
+ * Request header the middleware sets to `true` after verifying the site-auth
+ * cookie, and removes otherwise. The rewrites match this header because they
+ * cannot check a signature, and because Next matches `has` cookies against the
+ * cookies parsed before the middleware ran, so the middleware cannot strip a
+ * forged one.
+ */
+export const SITE_AUTHORIZED_HEADER = "x-site-authorized";
+
+/**
+ * Visitors with a valid site-auth cookie are rewritten to `/{locale}-auth/...`, a
  * separately cached copy of each page, so pages flagged
  * `requireHttpBasicAuth` can decide access without reading request cookies.
  */
@@ -115,7 +127,7 @@ export function localizePathForAllLocales(pathname: string): string[] {
 
 /**
  * Rewrites from public paths to the internal `[locale]` routes, keyed on the
- * locale and site-auth cookies.
+ * locale cookie and the middleware's site-authorized header.
  *
  * They live in `next.config` rather than the middleware because Next 15 only
  * re-applies config rewrites when deciding whether a request may use the ISR
@@ -132,14 +144,14 @@ export function buildLocaleRewrites(): Rewrite[] {
   const pathSource = `/:path((?!(?:${excludedSegments.join("|")})(?:/|$))(?!.*\\.[a-zA-Z0-9]+$).+)`;
 
   const siteAuthHas = {
-    type: "cookie",
-    key: SITE_AUTH_COOKIE,
+    type: "header",
+    key: SITE_AUTHORIZED_HEADER,
     value: "true",
   } as const;
   const localeHas = (locale: Locale) =>
     ({ type: "cookie", key: LOCALE_COOKIE, value: locale }) as const;
 
-  // First match wins, so cookie-specific variants come before the default.
+  // First match wins, so conditional variants come before the default.
   const otherLocales = locales.filter((locale) => locale !== defaultLocale);
   const variants: { segment: RouteSegment; has: Rewrite["has"] }[] = [
     ...otherLocales.map((locale) => ({
