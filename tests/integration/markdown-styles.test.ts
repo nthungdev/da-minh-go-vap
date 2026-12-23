@@ -144,10 +144,16 @@ const { default: AppMarkdown } = await import(
   "../../src/components/app-markdown.tsx"
 );
 
-function renderAppMarkdown(content: string): string {
-  const Component = AppMarkdown as ComponentType<{ locale?: string }>;
+function renderAppMarkdown(
+  content: string,
+  options: { fullWidthBanners?: boolean } = {},
+): string {
+  const Component = AppMarkdown as ComponentType<{
+    locale?: string;
+    fullWidthBanners?: boolean;
+  }>;
   return renderToStaticMarkup(
-    createElement(Component, { locale: "vi" }, content),
+    createElement(Component, { locale: "vi", ...options }, content),
   );
 }
 
@@ -512,4 +518,58 @@ test("AppMarkdown footnote heading retains text-base and text-gray-900 classes w
     false,
     "expected sr-only to be stripped",
   );
+});
+
+const BANNER_HTML =
+  '<div class="md-image">\n  <img src="/api/media/file/banner (1).jpg" alt="Banner">\n</div>';
+
+function getImgTag(html: string): string {
+  const tag = html.match(/<img[^>]*>/)?.[0];
+  assert.ok(tag, "expected an <img> tag");
+  return tag;
+}
+
+test("AppMarkdown stretches .md-image images when fullWidthBanners is set", () => {
+  const img = getImgTag(
+    renderAppMarkdown(BANNER_HTML, { fullWidthBanners: true }),
+  );
+
+  assert.match(img, /class="[^"]* w-full /);
+  assert.doesNotMatch(img, / (?:width|height)="/);
+
+  const srcSet = img.match(/srcSet="([^"]*)"/i)?.[1] ?? "";
+  const candidates = srcSet.split(", ");
+  assert.deepEqual(
+    candidates.map((candidate) => candidate.split(" ")[1]),
+    ["800w", "1280w", "1920w"],
+  );
+  for (const candidate of candidates) {
+    assert.equal(candidate.split(" ").length, 2);
+    assert.match(candidate, /\/banner%20\(1\)\.jpg /);
+  }
+});
+
+test("AppMarkdown keeps default sizing for images that are not page banners", () => {
+  const plainImage = "![Photo](/api/media/file/photo.jpg)";
+  const cases = [
+    renderAppMarkdown(BANNER_HTML),
+    renderAppMarkdown(plainImage, { fullWidthBanners: true }),
+  ];
+
+  for (const html of cases) {
+    const img = getImgTag(html);
+    assert.match(img, / width="800" height="450"/);
+    assert.doesNotMatch(img, / w-full|srcset/i);
+  }
+});
+
+test("AppMarkdown keeps an authored size on .md-image images", () => {
+  const img = getImgTag(
+    renderAppMarkdown(
+      '<div class="md-image"><img src="/api/media/file/a.jpg" width="300" height="200"></div>',
+      { fullWidthBanners: true },
+    ),
+  );
+  assert.match(img, / width="300" height="200"/);
+  assert.doesNotMatch(img, / w-full|srcset/i);
 });

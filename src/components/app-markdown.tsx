@@ -13,12 +13,17 @@ import {
   Video,
 } from "lucide-react";
 import { useLocale } from "next-intl";
-import Markdown, { type Components } from "react-markdown";
+import type { ComponentProps } from "react";
+import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
 import KeywordTooltip from "@/components/keyword-tooltip";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
+import {
+  BANNER_IMAGE_TAG,
+  rehypeMarkBannerImages,
+} from "@/utils/markdown-banner-images";
 import { preserveMarkdownWhitespace } from "@/utils/markdown-whitespace";
 
 export { preserveMarkdownWhitespace };
@@ -35,6 +40,56 @@ const FA_ICON_MAP: Record<string, LucideIcon> = {
   "fa-microphone": Mic,
   "fa-video": Video,
 };
+
+/** CDN widths offered for banner images. Uploaded banners are 1920px wide. */
+const BANNER_IMAGE_WIDTHS = [800, 1280, 1920] as const;
+
+/** Page content is at most 84rem wide: `max-w-8xl` minus its `lg:px-8` padding. */
+const BANNER_IMAGE_SIZES = "(min-width: 88rem) 84rem, 100vw";
+
+function isPayloadMediaUrl(src: unknown): src is string {
+  return typeof src === "string" && src.includes("/api/media/file/");
+}
+
+function getBannerSrcSet(src: string): string {
+  return BANNER_IMAGE_WIDTHS.map((width) => {
+    const url = transformUrl(src, { width: String(width), quality: "80" });
+    // Whitespace separates srcset candidates, so file names must not contain any.
+    return `${url.replace(/\s/g, "%20")} ${width}w`;
+  }).join(", ");
+}
+
+/**
+ * Banner image that fills the content width. It sets no width/height: the real
+ * ratio is unknown, and the 800x450 default would reserve too much height.
+ */
+function MarkdownBannerImage({
+  node: _node,
+  src,
+  alt,
+  className,
+  ...imgProps
+}: ComponentProps<"img"> & ExtraProps) {
+  const responsiveProps = isPayloadMediaUrl(src)
+    ? {
+        src: transformUrl(src, { width: "800", quality: "80" }),
+        srcSet: getBannerSrcSet(src),
+        sizes: BANNER_IMAGE_SIZES,
+      }
+    : { src };
+
+  return (
+    // biome-ignore lint/performance/noImgElement: markdown renders arbitrary external image URLs
+    <img
+      loading="lazy"
+      decoding="async"
+      {...imgProps}
+      {...responsiveProps}
+      alt={alt ?? ""}
+      className={cn("h-auto w-full max-w-full", className)}
+    />
+  );
+}
 
 function pickStringProp(
   props: Record<string, unknown>,
@@ -60,10 +115,9 @@ function createMarkdownComponents(footnoteHeading: string): Components {
       decoding,
       ...imgProps
     }) {
-      const resolvedSrc =
-        typeof src === "string" && src.includes("/api/media/file/")
-          ? transformUrl(src, { width: "800", quality: "80" })
-          : src;
+      const resolvedSrc = isPayloadMediaUrl(src)
+        ? transformUrl(src, { width: "800", quality: "80" })
+        : src;
 
       return (
         // biome-ignore lint/performance/noImgElement: markdown renders arbitrary external image URLs
@@ -146,7 +200,8 @@ function createMarkdownComponents(footnoteHeading: string): Components {
         </i>
       );
     },
-    // @ts-expect-error custom HTML tag for keyword tooltip cards in markdown
+    // @ts-expect-error custom tags: banner images and keyword tooltip cards in markdown
+    [BANNER_IMAGE_TAG]: MarkdownBannerImage,
     keyword: (props: {
       node?: unknown;
       children?: React.ReactNode;
@@ -209,12 +264,15 @@ interface AppMarkdownProps {
   className?: string;
   children: string | null | undefined;
   locale?: string;
+  /** Stretch images inside `.md-image` wrappers to the full content width. */
+  fullWidthBanners?: boolean;
 }
 
 function AppMarkdownContent({
   children,
   className,
   resolvedLocale,
+  fullWidthBanners = false,
   ...props
 }: Omit<AppMarkdownProps, "locale"> & { resolvedLocale: string }) {
   const footnoteHeading = resolvedLocale === "en" ? "Footnotes" : "Chú thích";
@@ -229,7 +287,9 @@ function AppMarkdownContent({
       <Markdown
         {...props}
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[rehypeRaw]}
+        rehypePlugins={
+          fullWidthBanners ? [rehypeRaw, rehypeMarkBannerImages] : [rehypeRaw]
+        }
         components={components}
       >
         {content}
