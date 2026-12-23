@@ -96,6 +96,10 @@ export async function middleware(request: NextRequest) {
         path: "/",
         maxAge: SITE_AUTH_MAX_AGE_SECONDS,
       });
+    } else {
+      console.error(
+        "Basic auth succeeded but no site-auth cookie was issued: PAYLOAD_SECRET is not set.",
+      );
     }
   }
 

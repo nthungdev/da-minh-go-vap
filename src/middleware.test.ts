@@ -172,3 +172,25 @@ test("no cookie is issued while basic auth is disabled", async () => {
   );
   assert.equal(response.headers.get("set-cookie"), null);
 });
+
+test("a login that cannot issue a cookie logs an error", async (t) => {
+  delete process.env.PAYLOAD_SECRET;
+  process.env.BASIC_AUTH_ENABLED = "true";
+  t.after(() => {
+    process.env.PAYLOAD_SECRET = SECRETS.secret;
+  });
+  const { middleware }: MiddlewareModule = await import(
+    "./middleware.ts?missing-secret" as string
+  );
+  const logError = t.mock.method(console, "error", () => undefined);
+
+  const response = await middleware(
+    new NextRequest("http://localhost/auth/basic", {
+      headers: basicAuth("user:password"),
+    }),
+  );
+
+  assert.equal(response.headers.get("set-cookie"), null);
+  assert.equal(logError.mock.callCount(), 1);
+  assert.match(String(logError.mock.calls[0]?.arguments[0]), /PAYLOAD_SECRET/);
+});
