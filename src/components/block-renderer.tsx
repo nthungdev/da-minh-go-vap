@@ -211,6 +211,7 @@ const mapBlockToProps: BlockToPropsMap = {
   },
   textBlock: (block) => ({
     children: block.content,
+    fullWidthBanners: true,
   }),
   timelineBlock: (block) => ({
     title: block.title,
