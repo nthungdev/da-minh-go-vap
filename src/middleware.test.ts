@@ -194,3 +194,61 @@ test("a login that cannot issue a cookie logs an error", async (t) => {
   assert.equal(logError.mock.callCount(), 1);
   assert.match(String(logError.mock.calls[0]?.arguments[0]), /PAYLOAD_SECRET/);
 });
+
+function returnCookie(response: Response): string | undefined {
+  return response.headers
+    .getSetCookie()
+    .find((cookie) => cookie.startsWith("sign-in-return="));
+}
+
+test("a signed-out request with a query remembers it for the login", async () => {
+  const response = await run("enabled", "/private?a=1&b=x%20y");
+  const cookie = returnCookie(response) ?? "";
+  const [pair = ""] = cookie.split(";");
+  assert.equal(decodeURIComponent(pair), "sign-in-return=/private?a=1&b=x%20y");
+  assert.match(cookie, /Max-Age=600/);
+  assert.match(cookie, /HttpOnly/);
+  assert.match(cookie, /Secure/);
+});
+
+test("requests that need no return URL do not set one", async () => {
+  const authorized = { cookie: `x-site-auth=${await issueToken()}` };
+  const responses = [
+    await run("enabled", "/private"),
+    await run("enabled", "/private?a=1", authorized),
+    await run("disabled", "/private?a=1"),
+    await run("enabled", "/file.pdf?a=1"),
+    await run(
+      "enabled",
+      "/auth/basic?nextUrl=/private",
+      basicAuth("user:password"),
+    ),
+  ];
+  for (const response of responses) {
+    assert.equal(returnCookie(response), undefined);
+  }
+});
+
+test("requesting the page without a query forgets the earlier one", async () => {
+  const cookie = `sign-in-return=${encodeURIComponent("/private?a=1")}`;
+  const samePage = await run("enabled", "/private", { cookie });
+  assert.match(returnCookie(samePage) ?? "", /^sign-in-return=;/);
+  const otherPage = await run("enabled", "/other", { cookie });
+  assert.equal(returnCookie(otherPage), undefined);
+});
+
+test("the first signed-in page forgets the remembered query", async () => {
+  const remembered = `sign-in-return=${encodeURIComponent("/private?a=1")}`;
+  const cookie = `x-site-auth=${await issueToken()}; ${remembered}`;
+  for (const path of ["/private?a=1", "/other"]) {
+    const response = await run("enabled", path, { cookie });
+    assert.match(returnCookie(response) ?? "", /^sign-in-return=;/, path);
+  }
+
+  // The login page still has to read it.
+  const login = await run("enabled", "/auth/basic?nextUrl=/private", {
+    ...basicAuth("user:password"),
+    cookie: remembered,
+  });
+  assert.equal(returnCookie(login), undefined);
+});

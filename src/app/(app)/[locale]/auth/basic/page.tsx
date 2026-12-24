@@ -1,6 +1,10 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { applyRouteLocale, type LocaleParams } from "@/i18n/server";
-import { isValidNextUrl } from "@/utils/url";
+import {
+  resolveSignInRedirect,
+  SIGN_IN_RETURN_COOKIE,
+} from "@/utils/sign-in-redirect";
 
 export default async function AuthBasicPage(props: {
   params: Promise<LocaleParams>;
@@ -9,7 +13,7 @@ export default async function AuthBasicPage(props: {
   applyRouteLocale((await props.params).locale);
   const { nextUrl } = await props.searchParams;
 
-  const targetUrl = isValidNextUrl(nextUrl) ? nextUrl : "/";
+  const signInReturn = (await cookies()).get(SIGN_IN_RETURN_COOKIE)?.value;
 
-  redirect(targetUrl);
+  redirect(resolveSignInRedirect(nextUrl, signInReturn));
 }
