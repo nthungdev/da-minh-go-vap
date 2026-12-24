@@ -6,6 +6,7 @@ import AppMarkdown from "@/components/app-markdown";
 import AppQuote from "@/components/app-quote";
 import AppSpace from "@/components/app-space";
 import AppTimelineCards from "@/components/app-timeline-cards";
+import AppVideo from "@/components/app-video";
 import ImageLinkList from "@/components/image-link-list";
 import ImageSlideshow from "@/components/image-slideshow";
 import PostGroup from "@/components/post-group";
@@ -46,6 +47,7 @@ const componentsMap = {
   dynamicImageBlock: NotImplementedBlock,
   imageBlock: NotImplementedBlock,
   mapBlock: NotImplementedBlock,
+  videoBlock: AppVideo,
   videoGridBlock: VideoGrid,
   spotifyPodcastList: SpotifyPodcastList,
 } satisfies BlockTypeMap;
@@ -221,6 +223,10 @@ const mapBlockToProps: BlockToPropsMap = {
       thumbnail: item.thumbnail,
       url: typeof item.link !== "string" ? item.link?.path : undefined,
     })),
+  }),
+  videoBlock: (block) => ({
+    video: block.video,
+    poster: block.poster,
   }),
   videoGridBlock: (block) => ({
     title: block.title || undefined,

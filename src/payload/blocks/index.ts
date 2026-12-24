@@ -14,6 +14,7 @@ import TabbedContentBlock from "./TabbedContentBlock";
 import TabbedPostGroupBlock from "./TabbedPostGroupBlock";
 import TextBlock from "./TextBlock";
 import TimelineBlock from "./TimelineBlock";
+import VideoBlock from "./VideoBlock";
 import VideoGridBlock from "./VideoGridBlock";
 
 export const pageBlocks = [
@@ -33,6 +34,7 @@ export const pageBlocks = [
   TabbedPostGroupBlock,
   TextBlock,
   TimelineBlock,
+  VideoBlock,
   VideoGridBlock,
 ];
 
@@ -53,5 +55,6 @@ export {
   TabbedPostGroupBlock,
   TextBlock,
   TimelineBlock,
+  VideoBlock,
   VideoGridBlock,
 };

@@ -17,14 +17,16 @@ import type { ComponentProps } from "react";
 import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import rehypeRaw from "rehype-raw";
 import remarkGfm from "remark-gfm";
+import AppLazyVideo from "@/components/app-lazy-video";
 import KeywordTooltip from "@/components/keyword-tooltip";
-import { transformUrl } from "@/utils/cloudflare";
+import { toCdnMediaUrl, transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
 import {
   BANNER_IMAGE_TAG,
   rehypeMarkBannerImages,
 } from "@/utils/markdown-banner-images";
 import { preserveMarkdownWhitespace } from "@/utils/markdown-whitespace";
+import { BANNER_VIDEO_SIZE, VIDEO_POSTER_TRANSFORM } from "@/utils/video-size";
 
 export { preserveMarkdownWhitespace };
 
@@ -91,6 +93,33 @@ function MarkdownBannerImage({
   );
 }
 
+/**
+ * Video from raw HTML in a text block. When the author gives no size, it
+ * reserves the space of a page banner video until the real size is known.
+ */
+function MarkdownVideo({
+  node: _node,
+  src,
+  poster,
+  ...videoProps
+}: ComponentProps<"video"> & ExtraProps) {
+  const { width, height, style } = videoProps;
+  const hasAuthoredSize = Boolean(width || height || style);
+
+  return (
+    <AppLazyVideo
+      {...videoProps}
+      src={typeof src === "string" ? toCdnMediaUrl(src) : src}
+      poster={
+        isPayloadMediaUrl(poster)
+          ? transformUrl(poster, VIDEO_POSTER_TRANSFORM)
+          : poster
+      }
+      placeholderSize={hasAuthoredSize ? undefined : BANNER_VIDEO_SIZE}
+    />
+  );
+}
+
 function pickStringProp(
   props: Record<string, unknown>,
   ...keys: string[]
@@ -132,6 +161,10 @@ function createMarkdownComponents(footnoteHeading: string): Components {
           decoding={decoding ?? "async"}
         />
       );
+    },
+    video: MarkdownVideo,
+    source({ node: _node, src, ...sourceProps }) {
+      return <source {...sourceProps} src={src ? toCdnMediaUrl(src) : src} />;
     },
     a({ node: _node, className, children, ...linkProps }) {
       return (

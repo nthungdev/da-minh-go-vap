@@ -140,6 +140,7 @@ after(() => {
   hookHandle.deregister();
 });
 
+process.env.NEXT_PUBLIC_MEDIA_CDN_URL = "https://cdn.example.test";
 const { default: AppMarkdown } = await import(
   "../../src/components/app-markdown.tsx"
 );
@@ -572,4 +573,58 @@ test("AppMarkdown keeps an authored size on .md-image images", () => {
   );
   assert.match(img, / width="300" height="200"/);
   assert.doesNotMatch(img, / w-full|srcset/i);
+});
+
+function getVideoTag(html: string): string {
+  const tag = html.match(/<video[^>]*>/)?.[0];
+  assert.ok(tag, "expected a <video> tag");
+  return tag;
+}
+
+test("AppMarkdown serves Payload videos from the CDN and defers loading", () => {
+  const video = getVideoTag(
+    renderAppMarkdown(
+      '<div class="md-video">\n  <video \n    src="/api/media/file/Misione%202.mp4"\n    autoplay \n    muted \n    loop \n    playsinline\n  ></video>\n</div>',
+    ),
+  );
+
+  assert.match(video, / src="https:\/\/cdn\.example\.test\/Misione%202\.mp4"/);
+  assert.match(video, / preload="none"/);
+  // The attribute would override preload="none" and download the file at once.
+  assert.doesNotMatch(video, / autoplay/i);
+  for (const attribute of ["muted", "loop", "playsinline"]) {
+    assert.match(video, new RegExp(` ${attribute}=""`, "i"));
+  }
+  assert.match(video, / width="1920" height="576"/);
+});
+
+test("AppMarkdown rewrites <source> URLs and Payload posters", () => {
+  const html = renderAppMarkdown(
+    '<video controls poster="/api/media/file/cover.jpg"><source src="/api/media/file/a.mp4" type="video/mp4"></video>',
+  );
+
+  assert.match(html, /<source[^>]* src="https:\/\/cdn\.example\.test\/a\.mp4"/);
+  assert.match(
+    getVideoTag(html),
+    / poster="https:\/\/cdn\.example\.test\/cdn-cgi\/image\/[^"]*\/cover\.jpg"/,
+  );
+});
+
+test("AppMarkdown keeps authored video sizes and external URLs", () => {
+  const video = getVideoTag(
+    renderAppMarkdown(
+      '<video src="https://example.com/a.mp4" poster="https://example.com/a.jpg" width="640" height="360"></video>',
+    ),
+  );
+
+  assert.match(video, / src="https:\/\/example\.com\/a\.mp4"/);
+  assert.match(video, / poster="https:\/\/example\.com\/a\.jpg"/);
+  assert.match(video, / width="640" height="360"/);
+
+  const styledVideo = getVideoTag(
+    renderAppMarkdown(
+      '<video src="/api/media/file/a.mp4" style="width: 50%"></video>',
+    ),
+  );
+  assert.doesNotMatch(styledVideo, / (?:width|height)="/);
 });

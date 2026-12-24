@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { buildLocaleRewrites } from "./src/i18n/routing";
 import { assertValidEnvironment } from "./src/utils/env";
+import { limitColorSchemeHintsToAdmin } from "./src/utils/payload-headers";
 
 assertValidEnvironment();
 
@@ -119,4 +120,6 @@ const nextConfig: NextConfig = {
 
 const withNextIntl = createNextIntlPlugin();
 
-export default withPayload(withNextIntl(nextConfig));
+export default limitColorSchemeHintsToAdmin(
+  withPayload(withNextIntl(nextConfig)),
+);
