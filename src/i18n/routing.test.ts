@@ -161,7 +161,7 @@ test("only page paths are rewritten", () => {
     "/_next/image",
     "/healthz",
     "/og.png",
-    "/icon0.svg",
+    "/icon1.png",
     "/manifest.webmanifest",
   ]) {
     assert.ok(!isLocalizedPath(path), path);
