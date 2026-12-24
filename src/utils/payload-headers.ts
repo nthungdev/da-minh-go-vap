@@ -1,7 +1,11 @@
 import type { NextConfig } from "next";
 
 const ADMIN_SOURCE = "/admin/:path*";
-const COLOR_SCHEME_HINT_HEADER = "critical-ch";
+const COLOR_SCHEME_HINT = "sec-ch-prefers-color-scheme";
+
+function isColorSchemeHint({ value }: { value: string }): boolean {
+  return value.toLowerCase() === COLOR_SCHEME_HINT;
+}
 
 /**
  * Limits the color scheme hint headers that `withPayload` adds to every path
@@ -10,7 +14,8 @@ const COLOR_SCHEME_HINT_HEADER = "critical-ch";
  * twice, and the `Vary` value stops the CDN from storing static files.
  *
  * @param config - The config returned by `withPayload`.
- * @returns The same config with the hint rule scoped to `/admin`.
+ * @returns The same config with the hint headers scoped to `/admin`. Other
+ * headers keep their source, even when they share a rule with the hints.
  */
 export function limitColorSchemeHintsToAdmin(config: NextConfig): NextConfig {
   const getHeaders = config.headers;
@@ -20,11 +25,17 @@ export function limitColorSchemeHintsToAdmin(config: NextConfig): NextConfig {
     ...config,
     async headers() {
       const rules = await getHeaders();
-      return rules.map((rule) => {
-        const isHintRule = rule.headers.some(
-          ({ key }) => key.toLowerCase() === COLOR_SCHEME_HINT_HEADER,
+      return rules.flatMap((rule) => {
+        const hints = rule.headers.filter(isColorSchemeHint);
+        if (hints.length === 0) return [rule];
+
+        const others = rule.headers.filter(
+          (header) => !isColorSchemeHint(header),
         );
-        return isHintRule ? { ...rule, source: ADMIN_SOURCE } : rule;
+        const adminRule = { ...rule, source: ADMIN_SOURCE, headers: hints };
+        return others.length > 0
+          ? [{ ...rule, headers: others }, adminRule]
+          : [adminRule];
       });
     },
   };

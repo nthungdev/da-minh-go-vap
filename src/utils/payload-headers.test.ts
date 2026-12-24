@@ -46,6 +46,27 @@ test("other header rules keep their source", async () => {
   assert.deepEqual(rules[0], ROBOTS_RULE);
 });
 
+test("headers that share a rule with the hints keep their source", async () => {
+  // By default Payload puts X-Powered-By in the same rule as the hints.
+  const rules = await getRules(limitColorSchemeHintsToAdmin(withPayload({})));
+  assert.deepEqual(
+    rules.map(({ source, headers }) => [source, headers.map(({ key }) => key)]),
+    [
+      ["/:path*", ["X-Powered-By"]],
+      ["/admin/:path*", ["Accept-CH", "Vary", "Critical-CH"]],
+    ],
+  );
+});
+
+test("a Critical-CH rule for another hint is left alone", async () => {
+  const rule = {
+    source: "/:path*",
+    headers: [{ key: "Critical-CH", value: "Sec-CH-UA-Model" }],
+  };
+  const config = limitColorSchemeHintsToAdmin({ headers: async () => [rule] });
+  assert.deepEqual(await getRules(config), [rule]);
+});
+
 test("a config without headers is returned unchanged", () => {
   const config: NextConfig = { compress: true };
   assert.equal(limitColorSchemeHintsToAdmin(config), config);
