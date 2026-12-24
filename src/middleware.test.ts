@@ -236,3 +236,19 @@ test("requesting the page without a query forgets the earlier one", async () => 
   const otherPage = await run("enabled", "/other", { cookie });
   assert.equal(returnCookie(otherPage), undefined);
 });
+
+test("the first signed-in page forgets the remembered query", async () => {
+  const remembered = `sign-in-return=${encodeURIComponent("/private?a=1")}`;
+  const cookie = `x-site-auth=${await issueToken()}; ${remembered}`;
+  for (const path of ["/private?a=1", "/other"]) {
+    const response = await run("enabled", path, { cookie });
+    assert.match(returnCookie(response) ?? "", /^sign-in-return=;/, path);
+  }
+
+  // The login page still has to read it.
+  const login = await run("enabled", "/auth/basic?nextUrl=/private", {
+    ...basicAuth("user:password"),
+    cookie: remembered,
+  });
+  assert.equal(returnCookie(login), undefined);
+});

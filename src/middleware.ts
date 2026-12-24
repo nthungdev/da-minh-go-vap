@@ -96,8 +96,8 @@ export async function middleware(request: NextRequest) {
     response.headers.set("cache-control", PUBLIC_PAGE_CACHE_CONTROL);
   }
 
-  if (BASIC_AUTH_ENABLED && !isSiteAuthorized) {
-    rememberSignInReturn(request, response);
+  if (BASIC_AUTH_ENABLED) {
+    updateSignInReturn(request, response, isSiteAuthorized);
   }
 
   if (authResult === "grant") {
@@ -127,13 +127,21 @@ export async function middleware(request: NextRequest) {
 /**
  * Remembers the query string of the page a signed-out visitor requests, in case
  * it is gated: the page itself is static and passes only its path to
- * `/auth/basic`. Requesting the same page without a query forgets it.
+ * `/auth/basic`. Requesting the same page without a query forgets it, and so
+ * does the first page after login. `/auth/basic` itself must not clear it:
+ * Next applies cookies set here to the `cookies()` the page reads.
  */
-function rememberSignInReturn(request: NextRequest, response: NextResponse) {
+function updateSignInReturn(
+  request: NextRequest,
+  response: NextResponse,
+  isSiteAuthorized: boolean,
+) {
   const { pathname, search } = request.nextUrl;
   if (!isLocalizedPath(pathname) || pathname.startsWith("/auth/basic")) return;
 
-  const signInReturn = createSignInReturn(pathname, search);
+  const signInReturn = isSiteAuthorized
+    ? null
+    : createSignInReturn(pathname, search);
   if (signInReturn) {
     response.cookies.set(SIGN_IN_RETURN_COOKIE, signInReturn, {
       httpOnly: true,
@@ -146,7 +154,10 @@ function rememberSignInReturn(request: NextRequest, response: NextResponse) {
   }
 
   const previous = request.cookies.get(SIGN_IN_RETURN_COOKIE)?.value;
-  if (isSignInReturnFor(previous, pathname)) {
+  const isObsolete = isSiteAuthorized
+    ? previous !== undefined
+    : isSignInReturnFor(previous, pathname);
+  if (isObsolete) {
     response.cookies.delete(SIGN_IN_RETURN_COOKIE);
   }
 }
