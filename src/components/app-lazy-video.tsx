@@ -13,16 +13,18 @@ interface AppLazyVideoProps extends ComponentProps<"video"> {
 
 /**
  * Video that downloads nothing until it is near the viewport. `autoPlay` starts
- * playback at that point, unless the reader prefers reduced motion.
+ * playback at that point. Readers who prefer reduced motion get controls instead.
  */
 export default function AppLazyVideo({
   autoPlay,
+  controls,
   placeholderSize,
   poster,
   ...props
 }: AppLazyVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [naturalSize, setNaturalSize] = useState<VideoSize>();
+  const [isAutoPlayBlocked, setIsAutoPlayBlocked] = useState(false);
   const size = placeholderSize && (naturalSize ?? placeholderSize);
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export default function AppLazyVideo({
     let isNear = false;
 
     const syncPlayback = () => {
+      setIsAutoPlayBlocked(Boolean(autoPlay) && reducedMotion.matches);
       if (!isNear) return;
       if (autoPlay && !reducedMotion.matches) {
         void video.play().catch(() => {});
@@ -56,6 +59,7 @@ export default function AppLazyVideo({
       { rootMargin: LOAD_MARGIN },
     );
 
+    syncPlayback();
     observer.observe(video);
     reducedMotion.addEventListener("change", syncPlayback);
     return () => {
@@ -70,6 +74,7 @@ export default function AppLazyVideo({
       {...props}
       {...size}
       ref={videoRef}
+      controls={controls || isAutoPlayBlocked}
       poster={poster}
       preload="none"
       onLoadedMetadata={(event) => {
