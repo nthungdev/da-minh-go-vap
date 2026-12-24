@@ -38,6 +38,8 @@ The rewrite lives in `next.config` rather than in the middleware for a specific 
 
 Pages and posts with `requireHttpBasicAuth` cannot read cookies during a static render. Instead, visitors who hold a valid `x-site-auth` cookie are rewritten to the `*-auth` segment, which has its own cached copy. In other segments the page redirects to `/auth/basic?nextUrl=<path>`.
 
+After login, `/auth/basic` redirects to `nextUrl` only when it is a same-origin relative path, otherwise to `/` (`resolveSignInRedirect()` in `src/utils/sign-in-redirect.ts`). A static page cannot read its query string, so `nextUrl` holds only the path. The middleware stores the full path and query in the `sign-in-return` cookie for 10 minutes when a signed-out visitor requests a page with a query string, and `/auth/basic` restores the query when the cookie's path equals `nextUrl`. URLs longer than 1500 encoded characters are not stored.
+
 The gate applies only when `BASIC_AUTH_ENABLED=true`. Otherwise flagged pages are served to everyone.
 
 After a successful login at `/auth/basic`, the middleware sets `x-site-auth` to `<expiry>.<signature>` for 30 days. The signature is an HMAC-SHA256 keyed by `PAYLOAD_SECRET` over the expiry, `AUTH_USER` and `AUTH_PASSWORD` (`src/utils/site-auth.ts`). Changing any of the three revokes every issued cookie. Rotate `AUTH_PASSWORD` to revoke site-auth cookies without logging out admins.

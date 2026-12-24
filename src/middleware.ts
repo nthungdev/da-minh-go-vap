@@ -9,6 +9,12 @@ import {
   SITE_AUTHORIZED_HEADER,
 } from "@/i18n/routing";
 import {
+  createSignInReturn,
+  isSignInReturnFor,
+  SIGN_IN_RETURN_COOKIE,
+  SIGN_IN_RETURN_MAX_AGE_SECONDS,
+} from "@/utils/sign-in-redirect";
+import {
   createSiteAuthToken,
   SITE_AUTH_MAX_AGE_SECONDS,
   type SiteAuthSecrets,
@@ -72,7 +78,11 @@ export async function middleware(request: NextRequest) {
 
   // Always overwrite or remove the client's value: the rewrites trust it.
   const siteAuthToken = request.cookies.get(SITE_AUTH_COOKIE)?.value;
-  if (await verifySiteAuthToken(siteAuthToken, SITE_AUTH_SECRETS)) {
+  const isSiteAuthorized = await verifySiteAuthToken(
+    siteAuthToken,
+    SITE_AUTH_SECRETS,
+  );
+  if (isSiteAuthorized) {
     requestHeaders.set(SITE_AUTHORIZED_HEADER, "true");
   } else {
     requestHeaders.delete(SITE_AUTHORIZED_HEADER);
@@ -84,6 +94,10 @@ export async function middleware(request: NextRequest) {
     // Next only adds its ISR `s-maxage` header when none is set; keep shared
     // caches from storing a page whose locale depends on the cookie.
     response.headers.set("cache-control", PUBLIC_PAGE_CACHE_CONTROL);
+  }
+
+  if (BASIC_AUTH_ENABLED && !isSiteAuthorized) {
+    rememberSignInReturn(request, response);
   }
 
   if (authResult === "grant") {
@@ -108,6 +122,33 @@ export async function middleware(request: NextRequest) {
   response.headers.set("x-origin", origin);
 
   return response;
+}
+
+/**
+ * Remembers the query string of the page a signed-out visitor requests, in case
+ * it is gated: the page itself is static and passes only its path to
+ * `/auth/basic`. Requesting the same page without a query forgets it.
+ */
+function rememberSignInReturn(request: NextRequest, response: NextResponse) {
+  const { pathname, search } = request.nextUrl;
+  if (!isLocalizedPath(pathname) || pathname.startsWith("/auth/basic")) return;
+
+  const signInReturn = createSignInReturn(pathname, search);
+  if (signInReturn) {
+    response.cookies.set(SIGN_IN_RETURN_COOKIE, signInReturn, {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: SIGN_IN_RETURN_MAX_AGE_SECONDS,
+    });
+    return;
+  }
+
+  const previous = request.cookies.get(SIGN_IN_RETURN_COOKIE)?.value;
+  if (isSignInReturnFor(previous, pathname)) {
+    response.cookies.delete(SIGN_IN_RETURN_COOKIE);
+  }
 }
 
 /**
