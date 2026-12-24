@@ -330,6 +330,19 @@ export interface Page {
             blockType: 'timelineBlock';
           }
         | {
+            /**
+             * Video tự phát, lặp lại, không có tiếng và rộng bằng nội dung trang.
+             */
+            video: string | Media;
+            /**
+             * Ảnh hiển thị trước khi video tải xong. Nên dùng khung hình đầu tiên của video, cùng tỉ lệ với video.
+             */
+            poster?: (string | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'videoBlock';
+          }
+        | {
             title?: string | null;
             /**
              * Số lượng video hiển thị trên một trang (mặc định: 8).
@@ -515,6 +528,19 @@ export interface Page {
             id?: string | null;
             blockName?: string | null;
             blockType: 'timelineBlock';
+          }
+        | {
+            /**
+             * Video tự phát, lặp lại, không có tiếng và rộng bằng nội dung trang.
+             */
+            video: string | Media;
+            /**
+             * Ảnh hiển thị trước khi video tải xong. Nên dùng khung hình đầu tiên của video, cùng tỉ lệ với video.
+             */
+            poster?: (string | null) | Media;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'videoBlock';
           }
         | {
             title?: string | null;
@@ -732,6 +758,7 @@ export interface Post {
         | TabbedPostGroupBlock
         | TextBlock
         | TimelineBlock
+        | VideoBlock
         | VideoGridBlock
       )[]
     | null;
@@ -1301,6 +1328,23 @@ export interface TimelineBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoBlock".
+ */
+export interface VideoBlock {
+  /**
+   * Video tự phát, lặp lại, không có tiếng và rộng bằng nội dung trang.
+   */
+  video: string | Media;
+  /**
+   * Ảnh hiển thị trước khi video tải xong. Nên dùng khung hình đầu tiên của video, cùng tỉ lệ với video.
+   */
+  poster?: (string | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videoBlock';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "VideoGridBlock".
  */
 export interface VideoGridBlock {
@@ -1548,6 +1592,7 @@ export interface PagesSelect<T extends boolean = true> {
         tabbedPostGroupBlock?: T | TabbedPostGroupBlockSelect<T>;
         textBlock?: T | TextBlockSelect<T>;
         timelineBlock?: T | TimelineBlockSelect<T>;
+        videoBlock?: T | VideoBlockSelect<T>;
         videoGridBlock?: T | VideoGridBlockSelect<T>;
         spaceBlock?: T | SpaceBlockSelect<T>;
         quoteBlock?: T | QuoteBlockSelect<T>;
@@ -1569,6 +1614,7 @@ export interface PagesSelect<T extends boolean = true> {
         tabbedPostGroupBlock?: T | TabbedPostGroupBlockSelect<T>;
         textBlock?: T | TextBlockSelect<T>;
         timelineBlock?: T | TimelineBlockSelect<T>;
+        videoBlock?: T | VideoBlockSelect<T>;
         videoGridBlock?: T | VideoGridBlockSelect<T>;
         spaceBlock?: T | SpaceBlockSelect<T>;
         quoteBlock?: T | QuoteBlockSelect<T>;
@@ -1765,6 +1811,16 @@ export interface TimelineBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoBlock_select".
+ */
+export interface VideoBlockSelect<T extends boolean = true> {
+  video?: T;
+  poster?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "VideoGridBlock_select".
  */
 export interface VideoGridBlockSelect<T extends boolean = true> {
@@ -1896,6 +1952,7 @@ export interface PostsSelect<T extends boolean = true> {
         tabbedPostGroupBlock?: T | TabbedPostGroupBlockSelect<T>;
         textBlock?: T | TextBlockSelect<T>;
         timelineBlock?: T | TimelineBlockSelect<T>;
+        videoBlock?: T | VideoBlockSelect<T>;
         videoGridBlock?: T | VideoGridBlockSelect<T>;
       };
   body?: T;

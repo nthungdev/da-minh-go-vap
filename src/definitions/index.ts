@@ -16,6 +16,7 @@ import type {
   TabbedPostGroupBlock,
   TextBlock,
   TimelineBlock,
+  VideoBlock,
   VideoGridBlock,
 } from "@/payload-types";
 export type AppAccordionItem = {
@@ -56,6 +57,7 @@ export type BlockType =
   | TabbedPostGroupBlock
   | TextBlock
   | TimelineBlock
+  | VideoBlock
   | VideoGridBlock
   | SpaceBlock
   | QuoteBlock

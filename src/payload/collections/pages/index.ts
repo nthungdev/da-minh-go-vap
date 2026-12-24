@@ -15,6 +15,7 @@ import TabbedContentBlock from "@/payload/blocks/TabbedContentBlock";
 import TabbedPostGroupBlock from "@/payload/blocks/TabbedPostGroupBlock";
 import TextBlock from "@/payload/blocks/TextBlock";
 import TimelineBlock from "@/payload/blocks/TimelineBlock";
+import VideoBlock from "@/payload/blocks/VideoBlock";
 import VideoGridBlock from "@/payload/blocks/VideoGridBlock";
 import { publishedAtField } from "@/payload/fields";
 import { onlyRoles } from "@/payload/utils/access-control";
@@ -111,6 +112,7 @@ const Pages: CollectionConfig = {
                 TabbedPostGroupBlock,
                 TextBlock,
                 TimelineBlock,
+                VideoBlock,
                 VideoGridBlock,
                 SpaceBlock,
                 QuoteBlock,
@@ -158,6 +160,7 @@ const Pages: CollectionConfig = {
                 TabbedPostGroupBlock,
                 TextBlock,
                 TimelineBlock,
+                VideoBlock,
                 VideoGridBlock,
                 SpaceBlock,
                 QuoteBlock,
