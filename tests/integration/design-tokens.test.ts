@@ -75,6 +75,7 @@ async function compileTokenTables(): Promise<{
   rawCss: string;
   lightVars: Record<string, string>;
   darkVars: Record<string, string>;
+  headerVars: Record<string, string>;
 }> {
   const sourceCss = fs.readFileSync(GLOBALS_CSS_PATH, "utf8");
   const result = await postcss([tailwindcss()]).process(sourceCss, {
@@ -84,13 +85,16 @@ async function compileTokenTables(): Promise<{
 
   const lightVars: Record<string, string> = {};
   const darkVars: Record<string, string> = {};
+  const headerVars: Record<string, string> = {};
 
   root.walkRules((rule) => {
     const target = hasThemeSelector(rule.selector, [":root", ":host"])
       ? lightVars
       : hasThemeSelector(rule.selector, [".dark"])
         ? darkVars
-        : null;
+        : hasThemeSelector(rule.selector, [".header-theme"])
+          ? headerVars
+          : null;
     if (!target) return;
 
     rule.walkDecls((decl) => {
@@ -109,7 +113,7 @@ async function compileTokenTables(): Promise<{
     "expected compiled CSS to contain .dark token declarations",
   );
 
-  return { rawCss: result.css, lightVars, darkVars };
+  return { rawCss: result.css, lightVars, darkVars, headerVars };
 }
 
 const compiledTokensPromise = compileTokenTables();
@@ -277,6 +281,35 @@ test("light theme semantic color pairings satisfy WCAG AA contrast", async () =>
     assert.ok(
       ratio >= 3.0,
       `expected light ${label} UI contrast >= 3.0:1, got ${ratio.toFixed(2)}:1`,
+    );
+  }
+});
+
+test("site header color pairings satisfy WCAG AA contrast", async () => {
+  const { lightVars, headerVars } = await compiledTokensPromise;
+  assert.ok(headerVars["--foreground"], "expected .header-theme tokens");
+  const mergedHeader = { ...lightVars, ...headerVars };
+
+  const textPairs: [string, string][] = [
+    ["--foreground", "--surface"],
+    ["--foreground", "--surface-muted"],
+    ["--foreground", "--accent"],
+    ["--foreground-muted", "--surface"],
+    ["--foreground-muted", "--surface-muted"],
+    ["--primary", "--surface"],
+    ["--primary", "--surface-muted"],
+    ["--primary", "--accent"],
+    ["--accent-foreground", "--accent"],
+  ];
+
+  for (const [fgToken, bgToken] of textPairs) {
+    const ratio = contrastRatio(
+      resolveVar(fgToken, mergedHeader),
+      resolveVar(bgToken, mergedHeader),
+    );
+    assert.ok(
+      ratio >= 4.5,
+      `expected header ${fgToken} on ${bgToken} contrast >= 4.5:1, got ${ratio.toFixed(2)}:1`,
     );
   }
 });

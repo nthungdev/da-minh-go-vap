@@ -22,11 +22,12 @@
     "pageNumber": "Page {page}"
   },
   "navigation": {
-    "brandLine1": "Dominican Sisters",
-    "brandLine2": "of Go Vap",
+    "brandLine1": "Dominican Sisters of",
+    "brandLine2": "Go Vap",
     "switchLocale": "Switch language to {language}",
     "toggleMenu": "Toggle menu",
     "toggleSection": "Toggle {name} submenu",
+    "home": "Home",
     "menu": "Menu",
     "postGroups": "Post groups",
     "selectPostGroup": "Select post group",

@@ -399,6 +399,7 @@
   --font-serif: var(--next-font-lora), "Times New Roman", serif;
   --font-lora: var(--next-font-lora), "Times New Roman", serif;
   --font-noto-serif: var(--next-font-noto-serif), "Times New Roman", serif;
+  --font-brand: var(--next-font-alegreya), "Times New Roman", serif;
 
   /* Surface and foreground utilities */
   --color-background: var(--background);
@@ -505,6 +506,26 @@
   /* Base body text: 16px on mobile, 20px from the lg breakpoint (desktop). */
   body {
     @apply bg-background text-base text-foreground lg:text-xl;
+  }
+}
+
+/*
+ * Type and neutral colors of the site header. Mega-menu panels and the mobile
+ * drawer render in portals outside <header>, so each of them sets this class.
+ * Page content keeps the :root tokens.
+ */
+@layer components {
+  .header-theme {
+    --surface-muted: #f7f2ec;
+    --foreground: #2a201e;
+    --foreground-muted: #64544f;
+    --border: #e9dfd6;
+    --border-subtle: #f3ece5;
+    --input: #d3c5ba;
+    --accent: #f8efe6;
+
+    font-family:
+      var(--next-font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   }
 }
 
