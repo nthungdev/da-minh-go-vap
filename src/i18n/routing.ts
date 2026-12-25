@@ -85,6 +85,19 @@ export function matchInternalPrefix(pathname: string): InternalPrefixMatch {
   };
 }
 
+/**
+ * Public URL path for the value of `usePathname()`. Prerendered pages see their
+ * internal route (`/vi` for the home page), while the browser sees the public
+ * URL (`/`). Comparing links against the raw value would mark a different
+ * active item on the server than on the client.
+ */
+export function toPublicPathname(pathname: string): string {
+  const internalPrefix = matchInternalPrefix(pathname);
+  return internalPrefix.kind === "redirect"
+    ? internalPrefix.pathname
+    : pathname;
+}
+
 /** Whether the path is a public page that lives under `[locale]`. */
 export function isLocalizedPath(pathname: string): boolean {
   const isUnlocalized = UNLOCALIZED_SEGMENTS.some(

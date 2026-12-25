@@ -8,6 +8,7 @@ import {
   localizePathForAllLocales,
   matchInternalPrefix,
   parseRouteSegment,
+  toPublicPathname,
 } from "./routing.ts";
 
 /** Simulates Next's first-match rewrite resolution for one request. */
@@ -263,4 +264,13 @@ test("prefix redirect is built from nextUrl", () => {
   );
   assert.match(redirectBlock, /request\.nextUrl\.clone\(\)/);
   assert.doesNotMatch(redirectBlock, /origin|x-forwarded/i);
+});
+
+test("toPublicPathname gives prerendered and browser paths the same value", () => {
+  assert.equal(toPublicPathname("/vi"), "/");
+  assert.equal(toPublicPathname("/en"), "/");
+  assert.equal(toPublicPathname("/vi-auth/bantin"), "/bantin");
+  assert.equal(toPublicPathname("/en/posts/a-b"), "/posts/a-b");
+  assert.equal(toPublicPathname("/"), "/");
+  assert.equal(toPublicPathname("/vanhoa/suytu"), "/vanhoa/suytu");
 });
