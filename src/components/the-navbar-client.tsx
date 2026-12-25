@@ -1,19 +1,20 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { House, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { getMenuIconSrc } from "@/definitions/menu-icons";
+import { toPublicPathname } from "@/i18n/routing";
 import type { Media } from "@/payload-types";
-import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
 import type { MenuIconType, MenuItem } from "@/utils/menu";
 import type { MenuCategoryPosts } from "@/utils/menu-category-posts";
 import type { SearchTagOption } from "@/utils/search";
 import AppPostSearchButton from "./app-post-search-button";
+import BrandEmblem from "./brand-emblem";
 import LocaleSwitcher from "./locale-switcher";
 import MenuLayoutRenderer from "./navbar/menu-layouts/menu-layout-renderer";
 import {
@@ -102,6 +103,42 @@ function getMenuItemKey(item: MenuItem): string {
   return `${item.name}-${item.absoluteHref}-${item.icon ?? ""}`;
 }
 
+/**
+ * Menu bar item. The current page carries a bead under its label, so the
+ * state does not depend on text color alone.
+ */
+const desktopNavItemClassName =
+  "relative flex h-14 items-center gap-1.5 rounded-none bg-transparent px-3 text-sm font-semibold tracking-wide text-foreground transition-colors duration-150 hover:bg-transparent hover:text-primary focus:bg-transparent focus:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset active:text-primary-900 data-popup-open:bg-accent data-popup-open:text-primary data-popup-open:hover:bg-accent data-open:bg-accent data-open:text-primary data-open:hover:bg-accent data-open:focus:bg-accent motion-reduce:transition-none xl:px-4 xl:text-base";
+const desktopNavItemActiveClassName =
+  "text-primary after:absolute after:bottom-1.5 after:left-1/2 after:size-1.5 after:-translate-x-1/2 after:rounded-pill after:bg-primary";
+
+/**
+ * The home entry shows a house icon in place of its CMS icon and label. Editors
+ * leave the label empty in Vietnamese and fill it in English.
+ */
+function isHomeItem(item: MenuItem): boolean {
+  return item.absoluteHref === "/" && (item.icon === "home" || !item.name);
+}
+
+/** Icon and text of a menu bar item. */
+function DesktopNavLabel({ item }: { item: MenuItem }) {
+  if (isHomeItem(item)) {
+    return <House aria-hidden="true" className="size-5" />;
+  }
+
+  return (
+    <>
+      <MenuIcon
+        icon={item.icon}
+        name={item.name}
+        decorative={Boolean(item.name)}
+        size={5}
+      />
+      {item.name ? <span>{item.name}</span> : null}
+    </>
+  );
+}
+
 function DesktopNavItem({
   item,
   pathname,
@@ -111,7 +148,10 @@ function DesktopNavItem({
   pathname: string;
   categoryPostsPromise: Promise<MenuCategoryPosts>;
 }) {
-  const label = item.name ? <span>{item.name.toUpperCase()}</span> : null;
+  const t = useTranslations("navigation");
+  const accessibleName = isHomeItem(item)
+    ? t("home")
+    : item.name || item.icon || t("menu");
 
   const isRouteActive = Boolean(
     item.absoluteHref && pathname === item.absoluteHref,
@@ -130,21 +170,15 @@ function DesktopNavItem({
             ) : undefined
           }
           nativeButton={!item.absoluteHref}
-          aria-label={item.name || item.icon || "Menu"}
+          aria-label={accessibleName}
           className={cn(
-            "flex items-center gap-1.5 text-primary-foreground transition-colors duration-150 hover:bg-surface hover:text-primary focus:bg-surface focus:text-primary focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-surface/90 active:text-primary data-popup-open:bg-surface data-popup-open:text-primary data-[state=open]:bg-surface data-[state=open]:text-primary motion-reduce:transition-none data-open:bg-surface data-open:text-primary",
-            isRouteActive && "bg-surface font-bold text-primary",
+            desktopNavItemClassName,
+            isRouteActive && desktopNavItemActiveClassName,
           )}
         >
-          <MenuIcon
-            icon={item.icon}
-            name={item.name}
-            decorative={Boolean(item.name)}
-            size={5}
-          />
-          {label}
+          <DesktopNavLabel item={item} />
         </NavigationMenuTrigger>
-        <NavigationMenuContent className="rounded-xl border-none bg-surface-elevated text-foreground shadow-lg">
+        <NavigationMenuContent className="header-theme rounded-xl border-none bg-surface-elevated text-foreground shadow-lg">
           <MenuLayoutRenderer
             item={item}
             pathname={pathname}
@@ -161,24 +195,18 @@ function DesktopNavItem({
         <NavigationMenuLink
           className={cn(
             navigationMenuTriggerStyle(),
-            "flex items-center gap-1.5 text-primary-foreground transition-colors duration-150 hover:bg-surface hover:text-primary focus:bg-surface focus:text-primary focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-surface/90 active:text-primary motion-reduce:transition-none",
-            isRouteActive && "bg-surface font-bold text-primary",
+            desktopNavItemClassName,
+            isRouteActive && desktopNavItemActiveClassName,
           )}
           render={
             <Link
               href={item.absoluteHref}
               aria-current={isRouteActive ? "page" : undefined}
-              aria-label={item.name || item.icon || "Link"}
+              aria-label={accessibleName}
             />
           }
         >
-          <MenuIcon
-            icon={item.icon}
-            name={item.name}
-            decorative={Boolean(item.name)}
-            size={5}
-          />
-          {label}
+          <DesktopNavLabel item={item} />
         </NavigationMenuLink>
       </NavigationMenuItem>
     );
@@ -189,16 +217,11 @@ function DesktopNavItem({
       <span
         className={cn(
           navigationMenuTriggerStyle(),
-          "flex cursor-default items-center gap-1.5 bg-transparent text-primary-foreground select-none",
+          desktopNavItemClassName,
+          "cursor-default select-none hover:text-foreground",
         )}
       >
-        <MenuIcon
-          icon={item.icon}
-          name={item.name}
-          decorative={Boolean(item.name)}
-          size={5}
-        />
-        {label}
+        <DesktopNavLabel item={item} />
       </span>
     </NavigationMenuItem>
   );
@@ -422,7 +445,10 @@ function MobileNavLabel({
   className?: string;
   fallbackAriaLabel: string;
 }) {
-  const content = (
+  const t = useTranslations("navigation");
+  const content = isHomeItem(item) ? (
+    <span>{t("home")}</span>
+  ) : (
     <>
       <MenuIcon
         icon={item.icon}
@@ -441,7 +467,11 @@ function MobileNavLabel({
         href={item.absoluteHref}
         onClick={onNavigate}
         aria-current={isActive ? "page" : undefined}
-        aria-label={item.name || item.icon || fallbackAriaLabel}
+        aria-label={
+          isHomeItem(item)
+            ? t("home")
+            : item.name || item.icon || fallbackAriaLabel
+        }
         className={cn(
           "flex min-h-11 items-center gap-2 rounded-md px-2 py-2.5 text-base font-medium text-foreground transition-colors duration-150 hover:bg-surface-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none active:bg-accent/80 active:text-accent-foreground motion-reduce:transition-none",
           className,
@@ -497,7 +527,7 @@ function MobileNavItem({
               className="min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md p-2 text-foreground-muted transition-colors duration-150 hover:bg-surface-muted hover:text-primary hover:no-underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:outline-none active:bg-accent/80 **:data-[slot=accordion-trigger-icon]:ml-0 motion-reduce:transition-none"
             />
           </div>
-          <AccordionContent className="pb-3 pl-4">
+          <AccordionContent className="pb-3 pl-2 [&_a]:no-underline">
             <ul className="flex flex-col gap-1 border-l-2 border-border-subtle pl-3">
               <MobileSubContent
                 item={item}
@@ -540,56 +570,83 @@ export default function TheNavbarClient({
 }: TheNavbarClientProps) {
   const t = useTranslations("navigation");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = toPublicPathname(usePathname());
   const closeMobileMenu = () => setMobileMenuOpen(false);
+
+  const brandName = (
+    <span className="min-w-0 font-brand text-foreground">
+      <span className="block text-xs leading-tight font-medium text-foreground-muted min-[390px]:text-sm lg:text-lg">
+        {t("brandLine1")}
+      </span>
+      <span className="block text-base leading-tight font-bold min-[375px]:text-lg sm:text-xl lg:text-3xl">
+        {t("brandLine2")}
+      </span>
+    </span>
+  );
 
   return (
     <>
-      <div className="flex min-w-0 items-center justify-center lg:space-x-8">
-        {/* Brand & Logo (Desktop & Mobile) */}
+      <div
+        data-brand-row=""
+        className="mx-auto flex h-16 max-w-8xl items-center justify-between gap-2 px-4 min-[375px]:gap-3 sm:px-6 lg:h-22 lg:px-8"
+      >
         <Link
           href="/"
-          className="relative z-20 flex min-w-0 shrink-0 items-center rounded-md transition-opacity duration-150 hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary focus-visible:outline-none active:opacity-85 motion-reduce:transition-none"
+          className="flex min-w-0 items-center gap-2 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none min-[375px]:gap-2.5 lg:gap-4"
         >
-          {/* Mobile Text Brand */}
-          <div className="flex min-w-0 items-center gap-2 font-semibold lg:hidden">
-            {typeof logo?.url === "string" ? (
-              <div className="relative h-10 w-10 shrink-0">
-                <Image
-                  src={transformUrl(logo.url)}
-                  alt={logo.alt || "Logo"}
-                  sizes="40px"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-            ) : null}
-            <span className="text-sm leading-tight font-bold sm:text-base">
-              {t("brandLine1")}
-              <br />
-              {t("brandLine2")}
-            </span>
-          </div>
-
-          {/* Desktop Logo (overlapping design) */}
-          {typeof logo?.url === "string" && (
-            <div className="relative z-20 hidden h-16 w-20 self-start lg:block">
-              <div className="absolute top-[20%] left-0 size-20 overflow-hidden">
-                <Image
-                  src={transformUrl(logo.url)}
-                  alt={logo.alt || "Logo"}
-                  sizes="80px"
-                  fill
-                />
-              </div>
-            </div>
-          )}
+          <BrandEmblem logo={logo} size={60} className="size-10 lg:size-15" />
+          {brandName}
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden flex-1 items-center lg:flex">
-          <NavigationMenu>
-            <NavigationMenuList className="gap-1">
+        <div className="flex shrink-0 items-center min-[375px]:gap-1 sm:gap-2">
+          <AppPostSearchButton id="navbar-search" searchTags={searchTags} />
+          <LocaleSwitcher />
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:cursor-pointer hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-accent motion-reduce:transition-none lg:hidden">
+              <Menu className="size-6" aria-hidden="true" />
+              <span className="sr-only">{t("toggleMenu")}</span>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="header-theme w-[min(360px,88vw)] gap-0 overflow-y-auto border-r border-border bg-surface text-foreground"
+            >
+              <SheetHeader className="border-b border-border p-4 text-left">
+                <SheetTitle>
+                  <Link
+                    href="/"
+                    onClick={closeMobileMenu}
+                    className="mr-10 flex items-center gap-3 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+                  >
+                    <BrandEmblem logo={logo} size={48} className="size-12" />
+                    {brandName}
+                  </Link>
+                </SheetTitle>
+              </SheetHeader>
+              <nav className="px-4 py-3" aria-label={t("menu")}>
+                <Accordion className="w-full">
+                  {menu.map((item) => {
+                    const itemKey = getMenuItemKey(item);
+                    return (
+                      <MobileNavItem
+                        key={itemKey}
+                        item={item}
+                        itemKey={itemKey}
+                        pathname={pathname}
+                        onNavigate={closeMobileMenu}
+                      />
+                    );
+                  })}
+                </Accordion>
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </div>
+
+      <div className="hidden border-t border-border-subtle lg:block">
+        <div className="mx-auto flex max-w-8xl px-5 xl:px-4">
+          <NavigationMenu align="start" className="justify-start">
+            <NavigationMenuList className="flex-wrap justify-start">
               {menu.map((item) => (
                 <DesktopNavItem
                   key={getMenuItemKey(item)}
@@ -601,79 +658,6 @@ export default function TheNavbarClient({
             </NavigationMenuList>
           </NavigationMenu>
         </div>
-
-        {/* Right Actions (Desktop) */}
-        <div className="hidden items-center space-x-2 lg:flex">
-          <div className="p-1 text-primary-foreground">
-            <AppPostSearchButton
-              id="desktop-navbar-search"
-              searchTags={searchTags}
-            />
-          </div>
-          <LocaleSwitcher />
-        </div>
-      </div>
-
-      {/* Right Actions & Mobile Toggle (Mobile) */}
-      <div className="flex shrink-0 items-center gap-1 text-primary-foreground sm:gap-1.5 lg:hidden">
-        <AppPostSearchButton
-          id="mobile-navbar-search"
-          searchTags={searchTags}
-        />
-        <LocaleSwitcher />
-        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <SheetTrigger className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-primary-foreground transition-colors duration-150 hover:cursor-pointer hover:bg-primary-foreground/15 hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-primary-foreground/25 motion-reduce:transition-none">
-            <Menu className="h-6 w-6" aria-hidden="true" />
-            <span className="sr-only">{t("toggleMenu")}</span>
-          </SheetTrigger>
-          <SheetContent
-            side="left"
-            className="w-[min(300px,85vw)] overflow-y-auto border-r border-border bg-surface text-foreground sm:w-[350px]"
-          >
-            <SheetHeader className="mb-4 border-b border-border pb-4 text-left">
-              <SheetTitle>
-                <Link
-                  href="/"
-                  onClick={closeMobileMenu}
-                  className="flex items-center gap-3 rounded-md transition-opacity duration-150 hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:opacity-75 motion-reduce:transition-none"
-                >
-                  {typeof logo?.url === "string" ? (
-                    <div className="relative h-12 w-12 shrink-0">
-                      <Image
-                        src={transformUrl(logo.url)}
-                        alt={logo.alt || "Logo"}
-                        sizes="48px"
-                        fill
-                        className="object-contain"
-                      />
-                    </div>
-                  ) : null}
-                  <span className="text-lg leading-tight font-bold text-foreground">
-                    {t("brandLine1")}
-                    <br />
-                    {t("brandLine2")}
-                  </span>
-                </Link>
-              </SheetTitle>
-            </SheetHeader>
-            <nav className="flex flex-col gap-1 px-4 pb-6">
-              <Accordion className="w-full">
-                {menu.map((item) => {
-                  const itemKey = getMenuItemKey(item);
-                  return (
-                    <MobileNavItem
-                      key={itemKey}
-                      item={item}
-                      itemKey={itemKey}
-                      pathname={pathname}
-                      onNavigate={closeMobileMenu}
-                    />
-                  );
-                })}
-              </Accordion>
-            </nav>
-          </SheetContent>
-        </Sheet>
       </div>
     </>
   );
