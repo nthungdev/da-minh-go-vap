@@ -21,6 +21,7 @@ interface PostGroupProps extends ComponentProps<"div"> {
   hasMore?: boolean;
   enablePagination?: boolean;
   hidePostTitles?: boolean;
+  prioritizeLeadImage?: boolean;
 }
 
 export default function PostGroup(props: PostGroupProps) {
@@ -42,6 +43,7 @@ export default function PostGroup(props: PostGroupProps) {
           hidePostTitles={props.hidePostTitles}
           posts={posts}
           initialData={props.initialData}
+          prioritizeLeadImage={props.prioritizeLeadImage}
         />
       </div>
     );
@@ -57,6 +59,7 @@ export default function PostGroup(props: PostGroupProps) {
         hidePostTitles={props.hidePostTitles}
         posts={posts}
         initialData={props.initialData}
+        prioritizeLeadImage={props.prioritizeLeadImage}
       />
     );
   }

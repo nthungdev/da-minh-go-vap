@@ -5,6 +5,7 @@ import LightboxModal from "@/components/post-templates/shared/lightbox-modal";
 import type { Media, NewsArticleFeaturedBlock } from "@/payload-types";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
+import { getImageLoadingProps } from "@/utils/lead-image";
 import { toSafeHttpUrl } from "@/utils/safe-url";
 
 interface Props {
@@ -121,6 +122,7 @@ export default function NewsArticleFeaturedView({ block }: Props) {
           >
             <div className="relative aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-xl bg-surface-muted shadow-md">
               <Image
+                {...getImageLoadingProps(true)}
                 src={transformUrl(imageMedia.url, {
                   width: "800",
                   quality: "85",

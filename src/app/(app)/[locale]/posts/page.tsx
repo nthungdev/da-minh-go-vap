@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import {
+  fetchPostsByContributor,
+  fetchPostsByHiddenTags,
+} from "@/actions/post";
 import AppGridHeader from "@/components/app-grid-header";
 import AppPage from "@/components/app-page";
 import AppPostGridPaginated from "@/components/app-post-grid-async-paginated";
@@ -8,10 +12,12 @@ import type { Locale } from "@/i18n/config";
 import { applyRouteLocale, type LocaleParams } from "@/i18n/server";
 import { makeContributorPostsPath } from "@/utils/post";
 import { getContributorDisplayName } from "@/utils/post-contributors";
+import type { PaginatedPostsData } from "@/utils/post-pagination";
 import { getContributorById } from "@/utils/post-server";
 import {
   type PostsPageParams,
   type PostsPageSearchParams,
+  parsePageNumber,
   parsePostsPageParams,
   resolvePostsPageTitle,
 } from "@/utils/posts-page-params";
@@ -35,6 +41,28 @@ async function resolveContributorName(
   const contributor = await getContributorById(params.contributorId, locale);
   if (!contributor) notFound();
   return getContributorDisplayName(contributor) || undefined;
+}
+
+const pageSize = 12;
+
+/**
+ * Loads the requested page of posts so it is part of the HTML. Returns
+ * undefined on failure; the grid then loads in the browser and offers a retry.
+ */
+async function loadPosts(
+  params: PostsPageParams,
+  page: number,
+  locale: Locale,
+): Promise<PaginatedPostsData | undefined> {
+  const options = { limit: pageSize, page, locale };
+  try {
+    return params.contributorId
+      ? await fetchPostsByContributor(params.contributorId, options)
+      : await fetchPostsByHiddenTags(params.hiddenTags, options);
+  } catch (error) {
+    console.error("Failed to preload the posts page:", error);
+    return undefined;
+  }
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -73,14 +101,27 @@ export default async function AppPostsPage(props: Props) {
   const params = parsePostsPageParams(searchParams);
   const contributorName = await resolveContributorName(params, locale);
   const title = resolvePostsPageTitle(params, contributorName, t("title"));
+  const initialData = await loadPosts(
+    params,
+    parsePageNumber(searchParams.page),
+    locale,
+  );
 
   return (
     <AppPage className="min-h-screen space-y-8">
       <AppGridHeader text={title} as="h1" />
       {params.contributorId ? (
-        <AppPostGridPaginated contributorId={params.contributorId} />
+        <AppPostGridPaginated
+          contributorId={params.contributorId}
+          pageSize={pageSize}
+          initialData={initialData}
+        />
       ) : (
-        <AppPostGridPaginated hiddenTags={params.hiddenTags} />
+        <AppPostGridPaginated
+          hiddenTags={params.hiddenTags}
+          pageSize={pageSize}
+          initialData={initialData}
+        />
       )}
     </AppPage>
   );

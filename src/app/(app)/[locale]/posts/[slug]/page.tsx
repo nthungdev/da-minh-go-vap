@@ -158,12 +158,24 @@ function renderArticleContent(
     );
   }
 
+  // A video sits above the content, so the content's images are further down.
+  const isContentFirst = !post.videos?.length;
+
   if (post.contentMode === "blocks" && post.contentBlocks?.length) {
-    return <BlocksRenderer blocks={post.contentBlocks as BlockType[]} />;
+    return (
+      <BlocksRenderer
+        blocks={post.contentBlocks as BlockType[]}
+        isLeadSection={isContentFirst}
+      />
+    );
   }
 
   if ((post.contentMode === "markdown" || !post.contentMode) && post.body) {
-    return <AppMarkdown>{post.body}</AppMarkdown>;
+    return (
+      <AppMarkdown prioritizeLeadImage={isContentFirst}>
+        {post.body}
+      </AppMarkdown>
+    );
   }
 
   return null;
