@@ -91,6 +91,7 @@ Fonts are bundled locally with `next/font/local` in [src/app/(app)/[locale]/layo
 - `font-noto-serif`: Noto Serif variable font (`--next-font-noto-serif`), long-form Vietnamese news articles.
 - `font-brand`: Alegreya (`--next-font-alegreya`), the congregation's name in the site header.
 - `header-theme`: sets Be Vietnam Pro (`--next-font-be-vietnam-pro`) and warm neutral colors for the site header. The header, its mega-menu panels, and the mobile drawer each set this class because the panels and the drawer render in portals. Do not use it on page content.
+- `font-system-serif`: installed fonts only, with no web font download (`"Times New Roman"`, Tinos, `"Noto Serif"`, `serif`). The Bible Verse attribution uses it because its italic slants more than Lora's.
 
 | Token       | Font size           | Line height         | Typical role                             |
 | ----------- | ------------------- | ------------------- | ---------------------------------------- |
