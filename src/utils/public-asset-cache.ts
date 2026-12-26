@@ -5,12 +5,13 @@ type HeaderRule = Awaited<
 >[number];
 
 /**
- * One hour in browsers and the CDN, then up to a week of serving the old file
+ * One hour in browsers and the CDN, then up to a day of serving the old file
  * while a new one is fetched. These files keep their name when they change, so
- * they must not be cached forever. A 404 in these folders is cached as well.
+ * both times are short: a replaced file, or a 404 that is cached during a
+ * rollout, is gone after a day at most.
  */
 const PUBLIC_ASSET_CACHE_CONTROL =
-  "public, max-age=3600, stale-while-revalidate=604800";
+  "public, max-age=3600, stale-while-revalidate=82800";
 
 /** Folders in `public/` that pages load images from. */
 const PUBLIC_ASSET_SOURCES = ["/images/:path*", "/svgs/:path*"];
