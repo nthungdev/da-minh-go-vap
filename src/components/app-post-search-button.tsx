@@ -460,12 +460,15 @@ export default function AppPostSearchButton({
       <DialogTrigger
         ref={triggerRef}
         className={cn(
-          "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border bg-white p-2 text-stone-600 ring-primary transition-all duration-150 hover:cursor-pointer hover:bg-stone-50 hover:ring-2 active:bg-stone-100 motion-reduce:transition-none sm:min-h-9 sm:min-w-9",
-          "focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary-800 focus-visible:outline-none",
+          "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-pill text-foreground transition-colors duration-150 hover:cursor-pointer hover:bg-accent hover:text-primary active:bg-accent motion-reduce:transition-none lg:border lg:border-input lg:px-4 lg:hover:border-primary",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         )}
         aria-label={t("search.label")}
       >
-        <Search className="size-4 shrink-0 text-stone-500" aria-hidden="true" />
+        <Search className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
+        <span className="hidden text-sm font-medium lg:inline">
+          {t("search.label")}
+        </span>
       </DialogTrigger>
 
       <DialogContent
