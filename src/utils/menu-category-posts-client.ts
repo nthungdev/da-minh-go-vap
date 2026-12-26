@@ -3,6 +3,9 @@ import type { MenuCategoryPosts } from "@/utils/menu-category-posts";
 /** Public path of the mega-menu posts endpoint, relative to a locale. */
 const MENU_POSTS_PATH = "/api/menu-posts";
 
+/** How long a failed load is kept before the menu may try again. */
+const RETRY_DELAY_MS = 10_000;
+
 const pendingByLocale = new Map<string, Promise<MenuCategoryPosts>>();
 
 async function fetchMenuCategoryPosts(
@@ -14,8 +17,9 @@ async function fetchMenuCategoryPosts(
     return await response.json();
   } catch (error) {
     console.error("[loadMenuCategoryPosts] failed", error);
-    // Show the empty state now and try again the next time the menu opens.
-    pendingByLocale.delete(locale);
+    // Keep this promise for a while. React asks for it again as soon as it
+    // settles, so dropping it now would start a new request in an endless loop.
+    setTimeout(() => pendingByLocale.delete(locale), RETRY_DELAY_MS);
     return {};
   }
 }

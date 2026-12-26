@@ -9,7 +9,10 @@ function mockFetch(respond: () => Response) {
 }
 
 describe("loadMenuCategoryPosts", () => {
-  afterEach(() => mock.restoreAll());
+  afterEach(() => {
+    mock.restoreAll();
+    mock.timers.reset();
+  });
 
   // Each test uses its own locale because results are kept per locale.
   it("requests the posts once and reuses the promise", async () => {
@@ -22,13 +25,19 @@ describe("loadMenuCategoryPosts", () => {
     assert.equal(fetchMock.mock.calls[0]?.arguments[0], "/api/menu-posts/vi");
   });
 
-  it("returns no posts on failure and tries again on the next call", async () => {
+  it("keeps a failed load for a while, so React does not request in a loop", async () => {
+    mock.timers.enable({ apis: ["setTimeout"] });
     mock.method(console, "error", () => {});
-    mockFetch(() => new Response(null, { status: 500 }));
-    assert.deepEqual(await loadMenuCategoryPosts("en"), {});
+    const failingFetch = mockFetch(() => new Response(null, { status: 500 }));
 
-    mock.restoreAll();
+    const failed = loadMenuCategoryPosts("en");
+    assert.deepEqual(await failed, {});
+    assert.equal(loadMenuCategoryPosts("en"), failed);
+    assert.equal(failingFetch.mock.callCount(), 1);
+
+    failingFetch.mock.restore();
     mockFetch(() => Response.json(posts));
+    mock.timers.tick(10_000);
     assert.deepEqual(await loadMenuCategoryPosts("en"), posts);
   });
 });
