@@ -34,15 +34,15 @@ export default function ImageSlideshow({
           (slide): slide is Media & { url: string } =>
             typeof slide.url === "string",
         )
-        .map((slide, index) => (
+        .map((slide) => (
           <div key={slide.id} className="relative size-full shrink-0">
             <Image
               unoptimized
               className="object-cover"
-              src={transformUrl(slide.url)}
+              src={transformUrl(slide.url, { width: "800" })}
               alt={slide.alt}
               fill
-              loading={index === 0 ? "eager" : "lazy"}
+              loading="lazy"
               sizes="(max-width: 640px) 100vw, 20vw"
             />
           </div>

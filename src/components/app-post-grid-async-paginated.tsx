@@ -31,6 +31,8 @@ type BasePostGridPaginatedProps = {
   posts?: AppPost[];
   initialData?: PaginatedPostsData;
   hidePostTitles?: boolean;
+  /** Set when this grid opens the page: its first image then loads at once. */
+  prioritizeLeadImage?: boolean;
   /**
    * If true (default), synchronizes the current page with URL search params (e.g. ?page=2).
    */
@@ -174,6 +176,7 @@ function AppPostGridPaginatedContent(props: AppPostGridPaginatedProps) {
     posts: initialPosts,
     initialData,
     hidePostTitles,
+    prioritizeLeadImage,
     hiddenTags,
     publicTag,
     contributorId,
@@ -270,7 +273,11 @@ function AppPostGridPaginatedContent(props: AppPostGridPaginatedProps) {
         ) : posts.length === 0 ? (
           <PostQueryFeedback showBrowseAll />
         ) : (
-          <AppPostGrid hidePostTitles={hidePostTitles} posts={posts} />
+          <AppPostGrid
+            hidePostTitles={hidePostTitles}
+            posts={posts}
+            prioritizeLeadImage={prioritizeLeadImage}
+          />
         )}
       </div>
 
