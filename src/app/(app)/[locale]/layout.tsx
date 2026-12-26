@@ -15,7 +15,7 @@ import { getTranslations } from "next-intl/server";
 
 // Keep production builds independent of Google Fonts response formats.
 const nunito = localFont({
-  src: "../../fonts/nunito/Nunito-Variable.ttf",
+  src: "../../fonts/nunito/Nunito-Variable.woff2",
   weight: "200 1000",
   variable: "--font-nunito",
   display: "swap",
@@ -23,8 +23,8 @@ const nunito = localFont({
 
 // Serif faces used by the news article and bilingual quote post templates
 const notoSerif = localFont({
-  src: "../../fonts/noto-serif/NotoSerif-Variable.ttf",
-  weight: "100 900",
+  src: "../../fonts/noto-serif/NotoSerif-Variable.woff2",
+  weight: "400 900",
   variable: "--next-font-noto-serif",
   display: "swap",
   preload: false,
@@ -33,12 +33,12 @@ const notoSerif = localFont({
 const lora = localFont({
   src: [
     {
-      path: "../../fonts/lora/Lora-Variable.ttf",
+      path: "../../fonts/lora/Lora-Variable.woff2",
       weight: "400 700",
       style: "normal",
     },
     {
-      path: "../../fonts/lora/Lora-Italic-Variable.ttf",
+      path: "../../fonts/lora/Lora-Italic-Variable.woff2",
       weight: "400 700",
       style: "italic",
     },
