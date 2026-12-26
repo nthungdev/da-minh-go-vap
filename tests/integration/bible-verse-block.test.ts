@@ -12,6 +12,14 @@ test("bible verse block renders the attribution only when one is set", () => {
   assert.match(source, /\{currentVerse\.reference && \(\s*<cite\b/);
 });
 
+test("bible verse attribution uses the italic system serif", () => {
+  const citeClasses = source
+    .match(/<cite className="([^"]+)"/)?.[1]
+    ?.split(" ");
+  assert.ok(citeClasses?.includes("font-system-serif"));
+  assert.ok(citeClasses?.includes("italic"));
+});
+
 test("bible verse divider points at an existing ornament asset", () => {
   const assetUrl = source.match(/bg-\[url\((\/svgs\/[^)]+)\)\]/)?.[1];
   assert.ok(assetUrl, "expected the divider to use an ornament from /svgs");

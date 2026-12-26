@@ -36,7 +36,7 @@ export default function TheBibleVerse({
           className="mt-3 h-2.25 bg-terracotta bg-[url(/svgs/divider-ornament.svg)] bg-size-[3rem_100%] bg-repeat-round"
         />
         {currentVerse.reference && (
-          <cite className="mt-2 block px-3 text-right font-serif text-lg break-words text-foreground italic lg:text-2xl">
+          <cite className="mt-2 block px-3 text-right font-system-serif text-lg break-words text-foreground italic lg:text-2xl">
             {currentVerse.reference}
           </cite>
         )}

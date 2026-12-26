@@ -89,6 +89,7 @@ Fonts are bundled locally with `next/font/local` in [src/app/(app)/[locale]/layo
 - `font-sans` and `font-heading`: Nunito variable font (`--font-nunito`), default UI and body face.
 - `font-serif` and `font-lora`: Lora variable font (`--next-font-lora`), editorial titles, search results, and quotes.
 - `font-noto-serif`: Noto Serif variable font (`--next-font-noto-serif`), long-form Vietnamese news articles.
+- `font-system-serif`: installed fonts only, with no web font download (`"Times New Roman"`, Tinos, `"Noto Serif"`, `serif`). The Bible Verse attribution uses it because its italic slants more than Lora's.
 
 | Token       | Font size           | Line height         | Typical role                             |
 | ----------- | ------------------- | ------------------- | ---------------------------------------- |
