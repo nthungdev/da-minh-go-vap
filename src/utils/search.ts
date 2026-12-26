@@ -1,4 +1,5 @@
 import type { Where } from "payload";
+import { SITE_TIME_ZONE } from "./date.ts";
 
 export interface HighlightSegment {
   text: string;
@@ -208,6 +209,7 @@ export function formatSearchPostDate(
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: SITE_TIME_ZONE,
   }).format(date);
 }
 
