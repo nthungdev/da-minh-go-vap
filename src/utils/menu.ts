@@ -232,8 +232,8 @@ const getMenuCached = unstable_cache(
           }
         : undefined;
 
-      // 3. Tabs + Posts Categories. Posts stream separately via
-      // getMenuCategoryPosts so the navbar shell does not wait on them.
+      // 3. Tabs + Posts Categories. The menu loads the posts from
+      // /api/menu-posts when it opens, so pages do not carry them.
       const categories: CategoryTabItem[] | undefined =
         menuItem.categories?.map((cat) => ({
           name: cat.label,

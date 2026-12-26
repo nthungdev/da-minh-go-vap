@@ -11,7 +11,6 @@ import type { Media } from "@/payload-types";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
 import type { MenuIconType, MenuItem } from "@/utils/menu";
-import type { MenuCategoryPosts } from "@/utils/menu-category-posts";
 import type { SearchTagOption } from "@/utils/search";
 import AppPostSearchButton from "./app-post-search-button";
 import LocaleSwitcher from "./locale-switcher";
@@ -105,11 +104,9 @@ function getMenuItemKey(item: MenuItem): string {
 function DesktopNavItem({
   item,
   pathname,
-  categoryPostsPromise,
 }: {
   item: MenuItem;
   pathname: string;
-  categoryPostsPromise: Promise<MenuCategoryPosts>;
 }) {
   const label = item.name ? <span>{item.name.toUpperCase()}</span> : null;
 
@@ -145,11 +142,7 @@ function DesktopNavItem({
           {label}
         </NavigationMenuTrigger>
         <NavigationMenuContent className="rounded-xl border-none bg-surface-elevated text-foreground shadow-lg">
-          <MenuLayoutRenderer
-            item={item}
-            pathname={pathname}
-            categoryPostsPromise={categoryPostsPromise}
-          />
+          <MenuLayoutRenderer item={item} pathname={pathname} />
         </NavigationMenuContent>
       </NavigationMenuItem>
     );
@@ -527,15 +520,12 @@ function MobileNavItem({
 interface TheNavbarClientProps {
   menu: MenuItem[];
   logo?: Media | null;
-  /** Pending mega-menu posts; resolved inside a Suspense boundary. */
-  categoryPostsPromise: Promise<MenuCategoryPosts>;
   searchTags?: SearchTagOption[];
 }
 
 export default function TheNavbarClient({
   menu,
   logo,
-  categoryPostsPromise,
   searchTags = [],
 }: TheNavbarClientProps) {
   const t = useTranslations("navigation");
@@ -595,7 +585,6 @@ export default function TheNavbarClient({
                   key={getMenuItemKey(item)}
                   item={item}
                   pathname={pathname}
-                  categoryPostsPromise={categoryPostsPromise}
                 />
               ))}
             </NavigationMenuList>

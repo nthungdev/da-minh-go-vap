@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { use } from "react";
 import { NavigationMenuLink } from "@/components/ui/navigation-menu";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
-import type { MenuCategoryPosts } from "@/utils/menu-category-posts";
+import { loadMenuCategoryPosts } from "@/utils/menu-category-posts-client";
 import { makePostPath } from "@/utils/post";
 
 const GRID_CLASS_NAME = "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4";
@@ -23,19 +23,17 @@ const SKELETON_CARD_KEYS = [
 ] as const;
 
 interface MenuCategoryPostsGridProps {
-  postsPromise: Promise<MenuCategoryPosts>;
   categoryKey: string;
   pathname: string;
 }
 
 /** Post cards for the active mega-menu category; suspends until posts load. */
 export function MenuCategoryPostsGrid({
-  postsPromise,
   categoryKey,
   pathname,
 }: MenuCategoryPostsGridProps) {
   const t = useTranslations("navigation");
-  const posts = use(postsPromise)[categoryKey] ?? [];
+  const posts = use(loadMenuCategoryPosts(useLocale()))[categoryKey] ?? [];
 
   if (posts.length === 0) {
     return (
@@ -100,7 +98,7 @@ export function MenuCategoryPostsGrid({
   );
 }
 
-/** Same grid geometry as `MenuCategoryPostsGrid`, shown while posts stream. */
+/** Same grid geometry as `MenuCategoryPostsGrid`, shown while posts load. */
 export function MenuCategoryPostsSkeleton() {
   return (
     <div className={GRID_CLASS_NAME} aria-busy="true">

@@ -8,7 +8,6 @@ import { NavigationMenuLink } from "@/components/ui/navigation-menu";
 import { getMenuIconSrc } from "@/definitions/menu-icons";
 import { cn } from "@/utils/common";
 import type { MenuItem } from "@/utils/menu";
-import type { MenuCategoryPosts } from "@/utils/menu-category-posts";
 import { getCategoryPostsKey } from "@/utils/streaming";
 import {
   MenuCategoryPostsGrid,
@@ -18,13 +17,11 @@ import {
 interface MenuLayoutTabsPostsProps {
   item: MenuItem;
   pathname: string;
-  categoryPostsPromise: Promise<MenuCategoryPosts>;
 }
 
 export default function MenuLayoutTabsPosts({
   item,
   pathname,
-  categoryPostsPromise,
 }: MenuLayoutTabsPostsProps) {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const tabListRef = useRef<HTMLDivElement>(null);
@@ -150,7 +147,7 @@ export default function MenuLayoutTabsPosts({
         })}
       </div>
 
-      {/* Right Content Area: Post Grid (streams in after the navbar shell) */}
+      {/* Right Content Area: Post Grid (loads when the menu opens) */}
       <section
         id={previewPanelId}
         aria-label={activeCategory?.name}
@@ -158,7 +155,6 @@ export default function MenuLayoutTabsPosts({
       >
         <Suspense fallback={<MenuCategoryPostsSkeleton />}>
           <MenuCategoryPostsGrid
-            postsPromise={categoryPostsPromise}
             categoryKey={getCategoryPostsKey(activeCategory?.tagIds ?? [])}
             pathname={pathname}
           />

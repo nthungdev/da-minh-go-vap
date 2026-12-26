@@ -2,8 +2,7 @@ import "server-only";
 import config from "@payload-config";
 import { unstable_cache } from "next/cache";
 import { getPayload } from "payload";
-import { cache } from "react";
-import { defaultLocale, type Locale } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
 import { type CategoryPostItem, stripMedia } from "@/utils/menu";
 import { makePostPath } from "@/utils/post";
 import { PUBLISHED_CONTENT_REVALIDATE_SECONDS } from "@/utils/published-content-cache";
@@ -14,8 +13,7 @@ const MENU_CATEGORY_POST_LIMIT = 8;
 /** Mega-menu posts keyed by `getCategoryPostsKey(category.tagIds)`. */
 export type MenuCategoryPosts = Record<string, CategoryPostItem[]>;
 
-// Errors propagate so unstable_cache never stores a failed result;
-// getMenuCategoryPosts falls back to {} for that request only.
+// Errors propagate so unstable_cache never stores a failed result.
 async function fetchCategoryPosts(
   tagIds: string[],
   locale: Locale,
@@ -81,16 +79,11 @@ const getMenuCategoryPostsCached = unstable_cache(
 );
 
 /**
- * Latest posts for every mega-menu category. Callers pass the pending promise
- * to the client so the navbar renders before these queries finish.
+ * Latest posts for every mega-menu category. Errors propagate, so the menu
+ * endpoint keeps its last good response instead of caching an empty one.
  */
-export const getMenuCategoryPosts = cache(
-  async (locale?: Locale): Promise<MenuCategoryPosts> => {
-    try {
-      return await getMenuCategoryPostsCached(locale ?? defaultLocale);
-    } catch (error) {
-      console.error("[getMenuCategoryPosts] failed", error);
-      return {};
-    }
-  },
-);
+export function getMenuCategoryPosts(
+  locale: Locale,
+): Promise<MenuCategoryPosts> {
+  return getMenuCategoryPostsCached(locale);
+}

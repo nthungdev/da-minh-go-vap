@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { isLocale } from "@/i18n/routing";
+import { getMenuCategoryPosts } from "@/utils/menu-category-posts";
+
+export const revalidate = 60;
+
+// Rendered on first request, then served from the ISR cache and the CDN.
+export function generateStaticParams(): { locale: string }[] {
+  return [];
+}
+
+/**
+ * Latest posts of every mega-menu category. The menu asks for them when it
+ * opens, so pages do not carry about 45 KB of posts that few visitors look at.
+ */
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ locale: string }> },
+) {
+  const { locale } = await params;
+  if (!isLocale(locale)) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  return NextResponse.json(await getMenuCategoryPosts(locale));
+}
