@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import AppMarkdown from "@/components/app-markdown";
 import type { Media, TributeProfileBlock } from "@/payload-types";
 import { transformUrl } from "@/utils/cloudflare";
+import { getImageLoadingProps } from "@/utils/lead-image";
 import {
   normalizeFactLabel,
   resolveBiographyHeading,
@@ -39,6 +40,7 @@ export default function TributeProfileView({
       <header className="flex flex-col gap-6 md:flex-row md:items-start md:gap-8">
         {portraitMedia?.url && (
           <Image
+            {...getImageLoadingProps(true)}
             src={transformUrl(portraitMedia.url, {
               width: "480",
               height: "640",

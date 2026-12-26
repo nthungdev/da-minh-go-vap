@@ -21,6 +21,7 @@ import AppLazyVideo from "@/components/app-lazy-video";
 import KeywordTooltip from "@/components/keyword-tooltip";
 import { toCdnMediaUrl, transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
+import { rehypePrioritizeLeadImage } from "@/utils/lead-image";
 import {
   BANNER_IMAGE_TAG,
   rehypeMarkBannerImages,
@@ -299,6 +300,8 @@ interface AppMarkdownProps {
   locale?: string;
   /** Stretch images inside `.md-image` wrappers to the full content width. */
   fullWidthBanners?: boolean;
+  /** Set when this text opens the page: its lead image then loads at once. */
+  prioritizeLeadImage?: boolean;
 }
 
 function AppMarkdownContent({
@@ -306,10 +309,16 @@ function AppMarkdownContent({
   className,
   resolvedLocale,
   fullWidthBanners = false,
+  prioritizeLeadImage = false,
   ...props
 }: Omit<AppMarkdownProps, "locale"> & { resolvedLocale: string }) {
   const footnoteHeading = resolvedLocale === "en" ? "Footnotes" : "Chú thích";
   const components = createMarkdownComponents(footnoteHeading);
+  const rehypePlugins = [
+    rehypeRaw,
+    ...(prioritizeLeadImage ? [rehypePrioritizeLeadImage] : []),
+    ...(fullWidthBanners ? [rehypeMarkBannerImages] : []),
+  ];
   const content =
     typeof children === "string"
       ? preserveMarkdownWhitespace(children)
@@ -320,9 +329,7 @@ function AppMarkdownContent({
       <Markdown
         {...props}
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={
-          fullWidthBanners ? [rehypeRaw, rehypeMarkBannerImages] : [rehypeRaw]
-        }
+        rehypePlugins={rehypePlugins}
         components={components}
       >
         {content}

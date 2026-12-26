@@ -4,6 +4,7 @@ import AppMarkdown from "@/components/app-markdown";
 import type { Media, SaintBiographyBlock } from "@/payload-types";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
+import { getImageLoadingProps } from "@/utils/lead-image";
 
 interface Props {
   block: SaintBiographyBlock;
@@ -39,6 +40,7 @@ export default function SaintBiographyView({ block, isTitleHidden }: Props) {
       <header className="mb-8 flex flex-col items-center gap-4 text-center md:flex-row md:gap-6 md:text-left">
         {portraitMedia?.url && (
           <Image
+            {...getImageLoadingProps(true)}
             src={transformUrl(portraitMedia.url, {
               width: "320",
               height: "320",
