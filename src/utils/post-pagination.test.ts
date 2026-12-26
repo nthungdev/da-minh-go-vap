@@ -95,6 +95,15 @@ describe("buildPaginatedPostsInitialData", () => {
     );
   });
 
+  it("seeds a later page when the server loaded that page", () => {
+    const ssrPageTwo: PaginatedPostsData = { ...ssrPageOne, page: 2 };
+
+    assert.deepEqual(
+      buildPaginatedPostsInitialData({ page: 2, initialData: ssrPageTwo }),
+      ssrPageTwo,
+    );
+  });
+
   it("returns undefined when initialData is for a non-1 page", () => {
     assert.equal(
       buildPaginatedPostsInitialData({

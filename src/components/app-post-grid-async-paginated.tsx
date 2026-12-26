@@ -286,17 +286,47 @@ function AppPostGridPaginatedContent(props: AppPostGridPaginatedProps) {
   );
 }
 
+/**
+ * Stands in for the grid in prerendered HTML, where the query string is unknown
+ * and `useSearchParams` defers the real grid to the browser. Shows the posts
+ * the server already loaded, or a skeleton when there are none.
+ */
+function AppPostGridPaginatedFallback({
+  initialData,
+  hidePostTitles,
+  pageSize = DEFAULT_PAGE_SIZE,
+  className,
+}: AppPostGridPaginatedProps) {
+  if (!initialData?.posts.length) {
+    return (
+      <AppPostGridSkeleton
+        count={pageSize}
+        hidePostTitles={hidePostTitles}
+        showHeader={false}
+      />
+    );
+  }
+
+  const { posts, page, totalPages } = initialData;
+  return (
+    <div className={cn("space-y-stack", className)}>
+      <div className="min-h-[320px]">
+        <AppPostGrid hidePostTitles={hidePostTitles} posts={posts} />
+      </div>
+      {!shouldHidePagination(initialData) && (
+        <PaginationPanel
+          className="mt-4 md:mt-8"
+          totalPages={totalPages}
+          page={page}
+        />
+      )}
+    </div>
+  );
+}
+
 export default function AppPostGridPaginated(props: AppPostGridPaginatedProps) {
   return (
-    <Suspense
-      fallback={
-        <AppPostGridSkeleton
-          count={props.pageSize || DEFAULT_PAGE_SIZE}
-          hidePostTitles={props.hidePostTitles}
-          showHeader={false}
-        />
-      }
-    >
+    <Suspense fallback={<AppPostGridPaginatedFallback {...props} />}>
       <AppPostGridPaginatedContent {...props} />
     </Suspense>
   );

@@ -37,7 +37,8 @@ export function buildPostGroupInitialData(params: {
 
 /**
  * Builds React Query `initialData` for `AppPostGridPaginated`.
- * Only seeds page 1 so navigating to subsequent pages fetches fresh data.
+ * Only seeds the page the server loaded; navigating to another page fetches it.
+ * Legacy `posts` always are page 1.
  */
 export function buildPaginatedPostsInitialData(params: {
   page: number;
@@ -45,13 +46,10 @@ export function buildPaginatedPostsInitialData(params: {
   posts?: AppPost[];
 }): PaginatedPostsData | undefined {
   const { page, initialData, posts } = params;
-  if (page !== 1) {
-    return undefined;
-  }
   if (initialData) {
-    return initialData.page === 1 ? initialData : undefined;
+    return initialData.page === page ? initialData : undefined;
   }
-  if (posts && posts.length > 0) {
+  if (page === 1 && posts && posts.length > 0) {
     return {
       posts,
       hasMore: false,

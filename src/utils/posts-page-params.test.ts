@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  parsePageNumber,
   parsePostsPageParams,
   resolvePostsPageTitle,
 } from "./posts-page-params.ts";
@@ -80,4 +81,12 @@ test("parsePostsPageParams keeps malformed percent sequences instead of throwing
   assert.equal(params.title, "100%");
   assert.deepEqual(params.hiddenTags, ["a%E0%A4%A", "b"]);
   assert.equal(params.invalid, false);
+});
+
+test("reads the page number, falling back to page 1", () => {
+  assert.equal(parsePageNumber("3"), 3);
+  assert.equal(parsePageNumber(["2", "5"]), 2);
+  for (const value of [undefined, "", "abc", "0", "-4"]) {
+    assert.equal(parsePageNumber(value), 1);
+  }
 });
