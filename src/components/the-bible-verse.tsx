@@ -25,7 +25,7 @@ export default function TheBibleVerse({
   if (!currentVerse) return null;
 
   return (
-    <div className="space-y-2 pt-6 pb-4 lg:pt-8" {...containerProps}>
+    <div className="space-y-2 pt-2 pb-4" {...containerProps}>
       <blockquote className={cn("mx-auto w-fit max-w-5xl", className)}>
         {/* Loose leading keeps stacked Vietnamese diacritics apart when the heading wraps */}
         <p className="px-3 text-center text-2xl leading-snug font-semibold tracking-wider text-balance break-words text-brand-teal uppercase lg:text-4xl lg:leading-snug">
