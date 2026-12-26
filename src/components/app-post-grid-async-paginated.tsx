@@ -314,11 +314,15 @@ function AppPostGridPaginatedFallback({
         <AppPostGrid hidePostTitles={hidePostTitles} posts={posts} />
       </div>
       {!shouldHidePagination(initialData) && (
-        <PaginationPanel
-          className="mt-4 md:mt-8"
-          totalPages={totalPages}
-          page={page}
-        />
+        // The buttons need the real grid's handler, so they must not look
+        // usable yet. They stay in place to keep the layout from moving.
+        <div inert className="opacity-60">
+          <PaginationPanel
+            className="mt-4 md:mt-8"
+            totalPages={totalPages}
+            page={page}
+          />
+        </div>
       )}
     </div>
   );
