@@ -362,3 +362,19 @@ test("brand display accent tokens match requested hex values", async () => {
     "#008596",
   );
 });
+
+test("bible verse heading and divider colors satisfy large-text and UI contrast", async () => {
+  const { lightVars } = await compiledTokensPromise;
+
+  // The heading never renders below 24px, so the large-text minimum applies.
+  for (const token of ["--color-brand-teal", "--color-terracotta"]) {
+    const ratio = contrastRatio(
+      resolveVar(token, lightVars),
+      resolveVar("--background", lightVars),
+    );
+    assert.ok(
+      ratio >= 3.0,
+      `expected ${token} on background contrast >= 3.0:1, got ${ratio.toFixed(2)}:1`,
+    );
+  }
+});

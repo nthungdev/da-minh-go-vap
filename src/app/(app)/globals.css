@@ -200,6 +200,7 @@
   --color-brand-orange-hover: #e06800;
   --color-brand-orange-active: #c45b00;
   --color-brand-teal: #008596;
+  --color-terracotta: #9a5c43;
 
   /* Editorial surfaces, callouts, and ink tokens */
   --color-surface-warm: #faf8f5;
@@ -399,6 +400,8 @@
   --font-serif: var(--next-font-lora), "Times New Roman", serif;
   --font-lora: var(--next-font-lora), "Times New Roman", serif;
   --font-noto-serif: var(--next-font-noto-serif), "Times New Roman", serif;
+  /* Installed fonts only: Lora's italic slants too little to read as italic */
+  --font-system-serif: "Times New Roman", Tinos, "Noto Serif", serif;
 
   /* Surface and foreground utilities */
   --color-background: var(--background);

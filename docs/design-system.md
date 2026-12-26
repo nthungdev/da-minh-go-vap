@@ -50,6 +50,8 @@ Editorial templates also use warm reading surfaces (`bg-surface-warm`, `bg-surfa
 | Accent surface   | `bg-accent`                       | `#eafffd`   | `#0e2523`  | `chill-50` / `keppel-950`         |
 | Accent label     | `text-accent-foreground`          | `#0e5b6b`   | `#daf2f3`  | `chill-900` / `chill-1`           |
 
+`bg-terracotta` (`#9a5c43`) is the ornamented divider in the Bible Verse block ([the-bible-verse.tsx](../src/components/the-bible-verse.tsx)). The block heading uses `text-brand-teal` (`#008596`), which passes contrast only as large text, so keep it at `24px` or larger.
+
 ### Status tokens
 
 Status tokens map directly to the brand palette (`keppel` for success, `secondary` for warning, calibrated red for error, `matisse` for info).
@@ -87,6 +89,7 @@ Fonts are bundled locally with `next/font/local` in [src/app/(app)/[locale]/layo
 - `font-sans` and `font-heading`: Nunito variable font (`--font-nunito`), default UI and body face.
 - `font-serif` and `font-lora`: Lora variable font (`--next-font-lora`), editorial titles, search results, and quotes.
 - `font-noto-serif`: Noto Serif variable font (`--next-font-noto-serif`), long-form Vietnamese news articles.
+- `font-system-serif`: installed fonts only, with no web font download (`"Times New Roman"`, Tinos, `"Noto Serif"`, `serif`). The Bible Verse attribution uses it because its italic slants more than Lora's.
 
 | Token       | Font size           | Line height         | Typical role                             |
 | ----------- | ------------------- | ------------------- | ---------------------------------------- |

@@ -7,7 +7,7 @@ import { cn } from "@/utils/common";
 interface TheBibleVerseProps extends React.HTMLAttributes<HTMLDivElement> {
   verses: {
     verse: string;
-    reference: string;
+    reference?: string | null;
   }[];
 }
 
@@ -25,19 +25,21 @@ export default function TheBibleVerse({
   if (!currentVerse) return null;
 
   return (
-    <div className="space-y-2 py-2" {...containerProps}>
-      <blockquote
-        className={cn(
-          "relative mx-auto flex max-w-full flex-col items-center justify-center rounded-2xl border-2 border-secondary bg-surface px-6 py-3 text-primary shadow-neon transition-shadow duration-200 motion-reduce:transition-none sm:max-w-max sm:rounded-pill sm:px-12 md:px-16",
-          className,
-        )}
-      >
-        <p className="text-center font-serif text-lg font-bold text-balance break-words sm:text-xl">
+    <div className="space-y-2 pt-2 pb-4" {...containerProps}>
+      <blockquote className={cn("mx-auto w-fit max-w-5xl", className)}>
+        {/* Loose leading keeps stacked Vietnamese diacritics apart when the heading wraps */}
+        <p className="px-3 text-center text-2xl leading-snug font-semibold tracking-wider text-balance break-words text-brand-teal uppercase lg:text-4xl lg:leading-snug">
           {currentVerse.verse}
         </p>
-        <cite className="mt-1 block w-full text-right text-xs font-semibold text-foreground-muted not-italic">
-          {currentVerse.reference}
-        </cite>
+        <div
+          aria-hidden="true"
+          className="mt-3 h-2.25 bg-terracotta bg-[url(/svgs/divider-ornament.svg)] bg-size-[3rem_100%] bg-repeat-round"
+        />
+        {currentVerse.reference && (
+          <cite className="mt-2 block px-3 text-right font-system-serif text-lg break-words text-foreground italic lg:text-2xl">
+            {currentVerse.reference}
+          </cite>
+        )}
       </blockquote>
       {verses.length > 1 && (
         <div className="flex justify-center">
