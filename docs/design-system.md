@@ -50,6 +50,8 @@ Editorial templates also use warm reading surfaces (`bg-surface-warm`, `bg-surfa
 | Accent surface   | `bg-accent`                       | `#eafffd`   | `#0e2523`  | `chill-50` / `keppel-950`         |
 | Accent label     | `text-accent-foreground`          | `#0e5b6b`   | `#daf2f3`  | `chill-900` / `chill-1`           |
 
+`bg-terracotta` (`#9a5c43`) is the ornamented divider in the Bible Verse block ([the-bible-verse.tsx](../src/components/the-bible-verse.tsx)). The block heading uses `text-brand-teal` (`#008596`), which passes contrast only as large text, so keep it at `24px` or larger.
+
 ### Status tokens
 
 Status tokens map directly to the brand palette (`keppel` for success, `secondary` for warning, calibrated red for error, `matisse` for info).
