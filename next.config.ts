@@ -4,6 +4,7 @@ import createNextIntlPlugin from "next-intl/plugin";
 import { buildLocaleRewrites } from "./src/i18n/routing";
 import { assertValidEnvironment } from "./src/utils/env";
 import { limitColorSchemeHintsToAdmin } from "./src/utils/payload-headers";
+import { PUBLIC_ASSET_CACHE_RULES } from "./src/utils/public-asset-cache";
 
 assertValidEnvironment();
 
@@ -81,8 +82,9 @@ const nextConfig: NextConfig = {
     return { beforeFiles: buildLocaleRewrites(), afterFiles: [], fallback: [] };
   },
   async headers() {
-    if (!noIndex) return [];
+    if (!noIndex) return PUBLIC_ASSET_CACHE_RULES;
     return [
+      ...PUBLIC_ASSET_CACHE_RULES,
       {
         source: "/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
