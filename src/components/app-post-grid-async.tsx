@@ -24,6 +24,7 @@ interface AppPostGridProps {
   initialData?: PaginatedPostsData;
   showViewMore?: boolean;
   hidePostTitles?: boolean;
+  prioritizeLeadImage?: boolean;
   className?: string;
 }
 
@@ -35,6 +36,7 @@ export default function AppPostGridAsync({
   initialData,
   showViewMore,
   hidePostTitles,
+  prioritizeLeadImage,
 }: AppPostGridProps) {
   const queryInitialData = buildPostGroupInitialData({
     initialData,
@@ -72,7 +74,11 @@ export default function AppPostGridAsync({
     <div className="space-y-stack">
       <AppGridHeader text={title} />
       {posts.length > 0 ? (
-        <AppPostGrid hidePostTitles={hidePostTitles} posts={posts} />
+        <AppPostGrid
+          hidePostTitles={hidePostTitles}
+          posts={posts}
+          prioritizeLeadImage={prioritizeLeadImage}
+        />
       ) : (
         <PostQueryFeedback />
       )}

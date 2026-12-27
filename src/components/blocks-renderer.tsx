@@ -26,7 +26,16 @@ function getBlockKey(block: BlockType, index: number): string {
   return block.id ?? `${block.blockType}-${index}`;
 }
 
-const BlocksRenderer = ({ blocks }: { blocks: BlockType[] }) => {
+interface BlocksRendererProps {
+  blocks: BlockType[];
+  /** Set for the section that opens the page: its lead image loads at once. */
+  isLeadSection?: boolean;
+}
+
+const BlocksRenderer = ({
+  blocks,
+  isLeadSection = false,
+}: BlocksRendererProps) => {
   return (
     <div>
       {blocks.map((block, index) => {
@@ -36,7 +45,11 @@ const BlocksRenderer = ({ blocks }: { blocks: BlockType[] }) => {
             <BlockRenderer block={block} />
           </Suspense>
         ) : (
-          <BlockRenderer block={block} key={key} />
+          <BlockRenderer
+            block={block}
+            isLeadBlock={isLeadSection && index === 0}
+            key={key}
+          />
         );
       })}
     </div>
