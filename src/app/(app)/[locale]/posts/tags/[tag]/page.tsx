@@ -66,6 +66,7 @@ export default async function PublicTagPage(props: Props) {
           page: data.page,
           totalPages: data.totalPages,
         }}
+        prioritizeLeadImage
       />
     </AppPage>
   );

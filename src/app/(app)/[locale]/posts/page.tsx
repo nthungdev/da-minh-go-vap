@@ -115,12 +115,14 @@ export default async function AppPostsPage(props: Props) {
           contributorId={params.contributorId}
           pageSize={pageSize}
           initialData={initialData}
+          prioritizeLeadImage
         />
       ) : (
         <AppPostGridPaginated
           hiddenTags={params.hiddenTags}
           pageSize={pageSize}
           initialData={initialData}
+          prioritizeLeadImage
         />
       )}
     </AppPage>
