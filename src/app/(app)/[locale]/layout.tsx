@@ -48,6 +48,39 @@ const lora = localFont({
   preload: false,
 });
 
+// Site header only (see `.header-theme` in globals.css)
+const alegreya = localFont({
+  src: "../../fonts/alegreya/Alegreya-Header.woff2",
+  weight: "500 700",
+  variable: "--next-font-alegreya",
+  display: "swap",
+});
+
+const beVietnamPro = localFont({
+  src: [
+    {
+      path: "../../fonts/be-vietnam-pro/BeVietnamPro-Regular.woff2",
+      weight: "400",
+    },
+    {
+      path: "../../fonts/be-vietnam-pro/BeVietnamPro-Medium.woff2",
+      weight: "500",
+    },
+    {
+      path: "../../fonts/be-vietnam-pro/BeVietnamPro-SemiBold.woff2",
+      weight: "600",
+    },
+    {
+      path: "../../fonts/be-vietnam-pro/BeVietnamPro-Bold.woff2",
+      weight: "700",
+    },
+  ],
+  variable: "--next-font-be-vietnam-pro",
+  display: "swap",
+  // Regular and bold are only used in the closed mega-menu and drawer.
+  preload: false,
+});
+
 // ISR: rebuild cached pages at most every 60 s (see published-content-cache).
 // Route segment config must be a literal.
 export const revalidate = 60;
@@ -103,6 +136,8 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         nunito.variable,
         notoSerif.variable,
         lora.variable,
+        alegreya.variable,
+        beVietnamPro.variable,
       )}
     >
       <body
@@ -116,7 +151,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
             {t("skipToContent")}
           </a>
           <ScrollToTopButton />
-          <TheNavbar className="sticky top-0 z-50 w-full" />
+          <TheNavbar />
           <div className="flex-1">
             <ReactQueryProvider>{children}</ReactQueryProvider>
           </div>

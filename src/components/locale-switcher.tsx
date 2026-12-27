@@ -28,7 +28,7 @@ export default function LocaleSwitcher() {
   return (
     <button
       type="button"
-      className="relative inline-flex min-h-11 shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-colors duration-150 hover:cursor-pointer hover:bg-primary-foreground/15 focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-1 focus-visible:ring-offset-primary focus-visible:outline-none active:bg-primary-foreground/25 disabled:pointer-events-none motion-reduce:transition-none sm:min-h-9 sm:px-2.5"
+      className="relative inline-flex min-h-11 shrink-0 items-center justify-center rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors duration-150 hover:cursor-pointer hover:bg-accent hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:bg-accent disabled:pointer-events-none motion-reduce:transition-none sm:px-3"
       onClick={switchLocale}
       disabled={isPending}
       aria-busy={isPending || undefined}
@@ -46,10 +46,7 @@ export default function LocaleSwitcher() {
         )}
       >
         <Spinner
-          className={cn(
-            "size-4 text-primary-foreground",
-            isPending ? "block" : "hidden",
-          )}
+          className={cn("size-4 text-primary", isPending ? "block" : "hidden")}
         />
       </div>
     </button>
