@@ -268,7 +268,8 @@ test("middleware skips every image in public/", () => {
       recursive: true,
       withFileTypes: true,
     })
-      .filter((entry) => entry.isFile())
+      // Dotfiles such as .DS_Store are not served to pages.
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
       .map((entry) => {
         const file = pathToFileURL(join(entry.parentPath, entry.name)).href;
         return `/${file.slice(publicDir.href.length)}`;
@@ -276,6 +277,20 @@ test("middleware skips every image in public/", () => {
   );
   assert.ok(paths.length > 0, "no images found in public/");
   for (const path of paths) {
+    assert.doesNotMatch(
+      path,
+      matcher,
+      `${path} passes through the middleware, so the CDN cannot store it. Rename it or extend the matcher in src/middleware.ts.`,
+    );
+  }
+  // Other names and types an image may have. The matcher may only skip paths
+  // that the locale rewrite skips too.
+  for (const path of [
+    "/images/Icon_2.png",
+    "/images/a/b.jpeg",
+    "/svgs/a.avif",
+    "/svgs/a.gif",
+  ]) {
     assert.doesNotMatch(path, matcher, path);
     assert.equal(rewrite(path), null, `${path} must not be localized`);
   }

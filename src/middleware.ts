@@ -213,7 +213,7 @@ export const config = {
   matcher: [
     {
       source:
-        "/((?!(?:api|admin|_next/static|_next/image)(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|(?:images|svgs)/(?:[a-z0-9-]+/)*[a-z0-9-]+\\.(?:webp|svg|jpg)$).*)",
+        "/((?!(?:api|admin|_next/static|_next/image)(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|(?:images|svgs)/(?:[\\w-]+/)*[\\w-]+\\.(?:avif|gif|jpe?g|png|svg|webp)$).*)",
     },
   ],
 };
