@@ -205,11 +205,15 @@ function basicAuthCheck(request: NextRequest): BasicAuthResult {
 // Everything except API/admin routes and static assets. Exclusions match whole
 // segments or exact files: every path the locale rewrite localizes must pass
 // through here to get the `private` cache-control (see locale-routing test).
+//
+// Firebase App Hosting sends every response this matcher covers as `private`,
+// whatever its `Cache-Control` says, so images in `public/` are excluded to let
+// the CDN store them. Only image file names are: `/images/foo` is a page path.
 export const config = {
   matcher: [
     {
       source:
-        "/((?!(?:api|admin|_next/static|_next/image)(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$).*)",
+        "/((?!(?:api|admin|_next/static|_next/image)(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|(?:images|svgs)/(?:[a-z0-9-]+/)*[a-z0-9-]+\\.(?:webp|svg|jpg)$).*)",
     },
   ],
 };

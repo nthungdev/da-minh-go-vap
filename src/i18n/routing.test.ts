@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import {
   buildLocaleRewrites,
   isLocalizedPath,
@@ -224,6 +226,11 @@ test("middleware runs on every path the locale rewrite localizes", () => {
     "/favicon",
     "/_nextx",
     "/posts/a",
+    "/images",
+    "/images/a",
+    "/images/menu-icons/home",
+    "/svgs/search",
+    "/images-archive/a",
   ]) {
     assert.ok(rewrite(path), `${path} should be localized`);
     assert.ok(isLocalizedPath(path), `${path} should be localized`);
@@ -247,6 +254,38 @@ test("middleware skips API, admin and static files", () => {
   }
   // Internal-prefix redirects must run for encoded spellings too.
   for (const path of ["/%76i-auth/a.pdf", "/vi%2Dauth/a.b", "/VI-AUTH/x"]) {
+    assert.match(path, matcher, path);
+  }
+});
+
+// App Hosting sends everything the middleware covers as `private`, so an image
+// that matches is never stored by the CDN.
+test("middleware skips every image in public/", () => {
+  const matcher = middlewareMatcher();
+  const publicDir = new URL("../../public/", import.meta.url);
+  const paths = ["images", "svgs"].flatMap((folder) =>
+    readdirSync(new URL(folder, publicDir), {
+      recursive: true,
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const file = pathToFileURL(join(entry.parentPath, entry.name)).href;
+        return `/${file.slice(publicDir.href.length)}`;
+      }),
+  );
+  assert.ok(paths.length > 0, "no images found in public/");
+  for (const path of paths) {
+    assert.doesNotMatch(path, matcher, path);
+    assert.equal(rewrite(path), null, `${path} must not be localized`);
+  }
+  // Anything but a plain file path in these folders still passes through.
+  for (const path of [
+    "/images/..%2Fvi-auth/a.webp",
+    "/images/%2e%2e/a.webp",
+    "/images/a.webp/b",
+    "/x/images/a.webp",
+  ]) {
     assert.match(path, matcher, path);
   }
 });
