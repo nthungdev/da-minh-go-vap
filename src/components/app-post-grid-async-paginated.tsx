@@ -301,6 +301,7 @@ function AppPostGridPaginatedContent(props: AppPostGridPaginatedProps) {
 function AppPostGridPaginatedFallback({
   initialData,
   hidePostTitles,
+  prioritizeLeadImage,
   pageSize = DEFAULT_PAGE_SIZE,
   className,
 }: AppPostGridPaginatedProps) {
@@ -318,7 +319,11 @@ function AppPostGridPaginatedFallback({
   return (
     <div className={cn("space-y-stack", className)}>
       <div className="min-h-[320px]">
-        <AppPostGrid hidePostTitles={hidePostTitles} posts={posts} />
+        <AppPostGrid
+          hidePostTitles={hidePostTitles}
+          posts={posts}
+          prioritizeLeadImage={prioritizeLeadImage}
+        />
       </div>
       {!shouldHidePagination(initialData) && (
         // The buttons need the real grid's handler, so they must not look
