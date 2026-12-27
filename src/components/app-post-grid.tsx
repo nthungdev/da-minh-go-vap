@@ -5,16 +5,20 @@ import type { HTMLAttributes } from "react";
 import type { AppPost } from "@/definitions";
 import { transformUrl } from "@/utils/cloudflare";
 import { cn } from "@/utils/common";
+import { getImageLoadingProps } from "@/utils/lead-image";
 
 interface AppPostGridProps extends HTMLAttributes<HTMLElement> {
   posts: AppPost[];
   hidePostTitles?: boolean;
+  /** Set when this grid opens the page: its first image then loads at once. */
+  prioritizeLeadImage?: boolean;
 }
 
 export default function AppPostGrid({
   posts,
   hidePostTitles,
   className,
+  prioritizeLeadImage = false,
 }: AppPostGridProps) {
   const t = useTranslations("common");
   return (
@@ -24,7 +28,7 @@ export default function AppPostGrid({
         className,
       )}
     >
-      {posts.map((post) => (
+      {posts.map((post, index) => (
         <li className="min-w-0" key={post.slug}>
           <Link
             prefetch={false}
@@ -41,7 +45,9 @@ export default function AppPostGrid({
                       width: "400",
                       quality: "80",
                     })}
-                    loading="lazy"
+                    {...getImageLoadingProps(
+                      prioritizeLeadImage && index === 0,
+                    )}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                     alt={t("thumbnailAlt", { title: post.title })}

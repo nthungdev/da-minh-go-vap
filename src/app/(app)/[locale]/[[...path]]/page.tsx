@@ -76,6 +76,8 @@ export default async function Page(props: Props) {
   const banners =
     (page.banners?.every((b) => typeof b === "object") && page.banners) || [];
 
+  const hasBeforeMain = !!page.beforeMain?.length;
+
   return (
     <AppPage
       banners={banners}
@@ -86,13 +88,16 @@ export default async function Page(props: Props) {
       <div className="flex flex-col gap-gutter lg:gap-section-sm">
         {!!page.beforeMain?.length && (
           <section className="min-w-0">
-            <BlocksRenderer blocks={page.beforeMain} />
+            <BlocksRenderer blocks={page.beforeMain} isLeadSection />
           </section>
         )}
         <div className="flex flex-col gap-gutter xl:flex-row xl:items-start">
           {!!page.main?.length && (
             <section className="min-w-0 flex-1">
-              <BlocksRenderer blocks={page.main} />
+              <BlocksRenderer
+                blocks={page.main}
+                isLeadSection={!hasBeforeMain}
+              />
             </section>
           )}
           {!!page?.aside?.length && (

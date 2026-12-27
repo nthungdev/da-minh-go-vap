@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 import {
   buildLocaleRewrites,
   isLocalizedPath,
@@ -8,6 +10,7 @@ import {
   localizePathForAllLocales,
   matchInternalPrefix,
   parseRouteSegment,
+  toPublicPathname,
 } from "./routing.ts";
 
 /** Simulates Next's first-match rewrite resolution for one request. */
@@ -224,6 +227,11 @@ test("middleware runs on every path the locale rewrite localizes", () => {
     "/favicon",
     "/_nextx",
     "/posts/a",
+    "/images",
+    "/images/a",
+    "/images/menu-icons/home",
+    "/svgs/search",
+    "/images-archive/a",
   ]) {
     assert.ok(rewrite(path), `${path} should be localized`);
     assert.ok(isLocalizedPath(path), `${path} should be localized`);
@@ -251,6 +259,53 @@ test("middleware skips API, admin and static files", () => {
   }
 });
 
+// App Hosting sends everything the middleware covers as `private`, so an image
+// that matches is never stored by the CDN.
+test("middleware skips every image in public/", () => {
+  const matcher = middlewareMatcher();
+  const publicDir = new URL("../../public/", import.meta.url);
+  const paths = ["images", "svgs"].flatMap((folder) =>
+    readdirSync(new URL(folder, publicDir), {
+      recursive: true,
+      withFileTypes: true,
+    })
+      // Dotfiles such as .DS_Store are not served to pages.
+      .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+      .map((entry) => {
+        const file = pathToFileURL(join(entry.parentPath, entry.name)).href;
+        return `/${file.slice(publicDir.href.length)}`;
+      }),
+  );
+  assert.ok(paths.length > 0, "no images found in public/");
+  for (const path of paths) {
+    assert.doesNotMatch(
+      path,
+      matcher,
+      `${path} passes through the middleware, so the CDN cannot store it. Rename it or extend the matcher in src/middleware.ts.`,
+    );
+  }
+  // Other names and types an image may have. The matcher may only skip paths
+  // that the locale rewrite skips too.
+  for (const path of [
+    "/images/Icon_2.png",
+    "/images/a/b.jpeg",
+    "/svgs/a.avif",
+    "/svgs/a.gif",
+  ]) {
+    assert.doesNotMatch(path, matcher, path);
+    assert.equal(rewrite(path), null, `${path} must not be localized`);
+  }
+  // Anything but a plain file path in these folders still passes through.
+  for (const path of [
+    "/images/..%2Fvi-auth/a.webp",
+    "/images/%2e%2e/a.webp",
+    "/images/a.webp/b",
+    "/x/images/a.webp",
+  ]) {
+    assert.match(path, matcher, path);
+  }
+});
+
 // M5: the prefix redirect must not take its host from forwarded headers.
 test("prefix redirect is built from nextUrl", () => {
   const source = readFileSync(
@@ -263,4 +318,13 @@ test("prefix redirect is built from nextUrl", () => {
   );
   assert.match(redirectBlock, /request\.nextUrl\.clone\(\)/);
   assert.doesNotMatch(redirectBlock, /origin|x-forwarded/i);
+});
+
+test("toPublicPathname gives prerendered and browser paths the same value", () => {
+  assert.equal(toPublicPathname("/vi"), "/");
+  assert.equal(toPublicPathname("/en"), "/");
+  assert.equal(toPublicPathname("/vi-auth/bantin"), "/bantin");
+  assert.equal(toPublicPathname("/en/posts/a-b"), "/posts/a-b");
+  assert.equal(toPublicPathname("/"), "/");
+  assert.equal(toPublicPathname("/vanhoa/suytu"), "/vanhoa/suytu");
 });

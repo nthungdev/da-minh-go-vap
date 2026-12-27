@@ -11,6 +11,8 @@ export type PostsPageSearchParams = {
   ti?: SearchParamValue;
   /** contributor id */
   c?: SearchParamValue;
+  /** page number */
+  page?: SearchParamValue;
 };
 
 export type PostsPageParams = {
@@ -37,6 +39,12 @@ function safeDecode(value: string): string {
   } catch {
     return value;
   }
+}
+
+/** Reads the page number the way the client grid does: 1 unless positive. */
+export function parsePageNumber(value: SearchParamValue): number {
+  const page = Number.parseInt(firstValue(value) ?? "", 10);
+  return page > 0 ? page : 1;
 }
 
 /** Parses and validates the `/posts` query string. */

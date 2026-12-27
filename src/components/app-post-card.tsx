@@ -18,6 +18,7 @@ export default function AppPostCard(props: AppPostCardProps) {
 
   return (
     <Link
+      prefetch={false}
       href={`/posts/${post.slug}`}
       className={cn(
         "group flex h-full w-full min-w-0 flex-col gap-x-2 overflow-hidden rounded-xl border border-border-subtle bg-surface text-base transition-colors duration-200 hover:border-border hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:bg-accent motion-reduce:transition-none lg:flex-row lg:border-transparent lg:hover:border-border",

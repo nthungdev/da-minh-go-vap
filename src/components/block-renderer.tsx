@@ -52,9 +52,15 @@ const componentsMap = {
   spotifyPodcastList: SpotifyPodcastList,
 } satisfies BlockTypeMap;
 
+interface BlockContext {
+  /** Whether this block opens the page, so its lead image loads at once. */
+  isLeadBlock: boolean;
+}
+
 type BlockToPropsMap = {
   [K in BlockType["blockType"]]: (
     block: Extract<BlockType, { blockType: K }>,
+    context: BlockContext,
   ) =>
     | React.ComponentProps<(typeof componentsMap)[K]>
     | Promise<React.ComponentProps<(typeof componentsMap)[K]>>;
@@ -119,7 +125,7 @@ const mapBlockToProps: BlockToPropsMap = {
     links: block.links,
   }),
   mapBlock: () => ({}),
-  postGroupBlock: async (block) => {
+  postGroupBlock: async (block, { isLeadBlock }) => {
     const hiddenTags = block.hiddenTags
       .filter((tag) => typeof tag !== "string")
       .map((tag) => tag.tag);
@@ -150,6 +156,7 @@ const mapBlockToProps: BlockToPropsMap = {
       hiddenTags,
       type: block.displayType,
       initialData,
+      prioritizeLeadImage: isLeadBlock,
     };
   },
   quoteBlock: (block) => ({
@@ -211,9 +218,10 @@ const mapBlockToProps: BlockToPropsMap = {
       initialPosts,
     };
   },
-  textBlock: (block) => ({
+  textBlock: (block, { isLeadBlock }) => ({
     children: block.content,
     fullWidthBanners: true,
+    prioritizeLeadImage: isLeadBlock,
   }),
   timelineBlock: (block) => ({
     title: block.title,
@@ -239,11 +247,17 @@ const mapBlockToProps: BlockToPropsMap = {
   }),
 };
 
-const BlockRenderer = async ({ block }: { block: BlockType }) => {
+const BlockRenderer = async ({
+  block,
+  isLeadBlock = false,
+}: {
+  block: BlockType;
+  isLeadBlock?: boolean;
+}) => {
   const Component = componentsMap[block.blockType];
   if (!Component) return null;
   const propsMapper = mapBlockToProps[block.blockType];
-  const props = await propsMapper(block as never);
+  const props = await propsMapper(block as never, { isLeadBlock });
   // @ts-expect-error
   return <Component {...props} />;
 };
